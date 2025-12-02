@@ -14,21 +14,21 @@ const mockData: RegionStats[] = [
     { Region: "Almaty", Value: 1200 },
     { Region: "Astana", Value: 800 },
     { Region: "Shymkent", Value: 400 },
-    { Region: "Aktobe", Value: 600 },
+    { Region: "Aqtöbe", Value: 600 },
     { Region: "Atyrau", Value: 700 },
-    { Region: "East Kazakhstan", Value: 500 },
-    { Region: "Karaganda", Value: 900 },
-    { Region: "Kostanay", Value: 300 },
-    { Region: "Kyzylorda", Value: 200 },
-    { Region: "Mangystau", Value: 1000 },
+    { Region: "South Kazakhstan", Value: 500 },
+    { Region: "Qaraghandy", Value: 900 },
+    { Region: "Qostanay", Value: 300 },
+    { Region: "Qyzylorda", Value: 200 },
+    { Region: "Mangghystau", Value: 1000 },
     { Region: "North Kazakhstan", Value: 450 },
     { Region: "Pavlodar", Value: 550 },
     { Region: "Turkistan", Value: 350 },
-    { Region: "West Kazakhstan", Value: 650 },
+    { Region: "East Kazakhstan", Value: 650 },
     { Region: "Zhambyl", Value: 750 },
     { Region: "Almaty Region", Value: 1100 },
-    { Region: "Akmola", Value: 400 },
-    { Region: "Baykonur", Value: 50 },
+    { Region: "Aqmola", Value: 400 },
+    { Region: "West Kazakhstan", Value: 50 },
 ];
 
 const KazakhstanMap: React.FC = () => {
@@ -49,8 +49,17 @@ const KazakhstanMap: React.FC = () => {
         return 0.4;
     };
 
+    const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+        setTooltipPos({ x: e.clientX, y: e.clientY });
+    };
+
     return (
-        <div className="w-screen h-screen flex items-center justify-center relative overflow-visible">
+        <div
+            className="w-screen h-screen flex items-center justify-center relative overflow-visible"
+            onMouseMove={handleMouseMove}
+        >
             <ComposableMap
                 projection="geoMercator"
                 projectionConfig={{ scale: 1400, center: [68, 48] }}
@@ -122,11 +131,14 @@ const KazakhstanMap: React.FC = () => {
                 <div
                     className="fixed bg-black/80 border-2 border-cyan-400 text-cyan-300 px-4 py-2 rounded-lg pointer-events-none z-50"
                     style={{
+                        top: tooltipPos.y + 15,
+                        left: tooltipPos.x + 15,
                         textShadow: "0 0 10px #0ff",
                         boxShadow: "0 0 20px rgba(0,255,255,0.6)",
                     }}
                 >
-                    {hovered}
+                    <div className="font-bold">{hovered}</div>
+                    <div className="text-sm">Value: {stats[normalize(hovered)]?.Value?.toLocaleString() || 0}</div>
                 </div>
             )}
 
