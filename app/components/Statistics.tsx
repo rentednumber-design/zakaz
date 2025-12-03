@@ -204,11 +204,10 @@ const ChartCard = ({
       <button
         onClick={onExport}
         disabled={exporting}
-        className={`px-3 py-1 text-sm rounded ${
-          exporting
+        className={`px-3 py-1 text-sm rounded ${exporting
             ? "bg-gray-600 text-gray-300 cursor-not-allowed"
             : "bg-cyan-600 hover:bg-cyan-500 text-white"
-        }`}
+          }`}
       >
         {exporting ? "Exporting..." : "Export PNG"}
       </button>

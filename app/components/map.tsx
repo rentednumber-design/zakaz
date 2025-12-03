@@ -49,8 +49,9 @@ const KazakhstanMap: React.FC = () => {
         return 0.4;
     };
 
-    const handleMouseMove = (e: React.MouseEvent) =>
+    const handleMouseMove = (e: React.MouseEvent) => {
         setTooltipPos({ x: e.clientX, y: e.clientY });
+    };
 
     return (
         <div
@@ -58,17 +59,14 @@ const KazakhstanMap: React.FC = () => {
             onMouseMove={handleMouseMove}
         >
             {/* RESPONSIVE MAP WRAPPER */}
-            <div className="w-full max-w-[700px] sm:max-w-[800px] md:max-w-[900px] lg:max-w-[1000px] xl:max-w-[1100px] aspect-[1.3]">
+            <div className="w-full max-w-[1100px] aspect-[1.3]">
                 <ComposableMap
                     projection="geoMercator"
                     projectionConfig={{
-                        scale: 1100, // reduced scale to fit small screens
+                        scale: 1100,
                         center: [68, 48],
                     }}
-                    style={{
-                        width: "100%",
-                        height: "100%",
-                    }}
+                    style={{ width: "100%", height: "100%" }}
                 >
                     <Geographies geography={kazGeo as any}>
                         {({ geographies }) => {
@@ -94,12 +92,7 @@ const KazakhstanMap: React.FC = () => {
                                             onMouseLeave={() => setHovered("")}
                                             onClick={() => {
                                                 setClicked(name);
-                                                setModalData(
-                                                    stats[normalize(name)] || {
-                                                        Region: name,
-                                                        Value: 0,
-                                                    }
-                                                );
+                                                setModalData(stats[normalize(name)] || { Region: name, Value: 0 });
                                                 setTimeout(() => setClicked(""), 600);
                                             }}
                                             style={{
@@ -111,10 +104,9 @@ const KazakhstanMap: React.FC = () => {
                                                     filter: isClicked
                                                         ? "url(#inner-glow)"
                                                         : isHovered
-                                                        ? "url(#neon-glow)"
-                                                        : "none",
-                                                    transition:
-                                                        "all 0.4s cubic-bezier(0.23, 1, 0.32, 1)",
+                                                            ? "url(#neon-glow)"
+                                                            : "none",
+                                                    transition: "all 0.4s cubic-bezier(0.23, 1, 0.32, 1)",
                                                     cursor: "pointer",
                                                 },
                                                 hover: {
@@ -138,7 +130,7 @@ const KazakhstanMap: React.FC = () => {
                 </ComposableMap>
             </div>
 
-            {/* TOOLTIP (RESPONSIVE OFFSET) */}
+            {/* TOOLTIP */}
             {hovered && (
                 <div
                     className="fixed bg-black/80 border-2 border-cyan-400 text-cyan-300 px-3 py-2 rounded-lg pointer-events-none z-50 max-w-[200px]"
@@ -152,25 +144,22 @@ const KazakhstanMap: React.FC = () => {
                 >
                     <div className="font-bold">{hovered}</div>
                     <div className="text-sm">
-                        {t("valueLabel")}:{" "}
-                        {stats[normalize(hovered)]?.Value?.toLocaleString() || 0}
+                        {t("valueLabel")}: {stats[normalize(hovered)]?.Value?.toLocaleString() || 0}
                     </div>
                     {stats[normalize(hovered)]?.Description && (
                         <div className="text-xs text-cyan-200 mt-1">
-                            {/* {stats[normalize(hovered)]?.Description} we've to get first 10 elements + "..." */}
                             {stats[normalize(hovered)]?.Description?.slice(0, 10) + "..."}
                         </div>
                     )}
                 </div>
             )}
 
+            {/* MODAL */}
             {modalData && (
                 <Modal onClose={() => setModalData(null)} isOpen={!!modalData}>
                     <div className="text-cyan-400" style={{ textShadow: "0 0 10px #0ff" }}>
                         <h2 className="text-3xl font-bold mb-4">{modalData.Region}</h2>
-                        <p className="text-5xl font-black mb-4">
-                            {modalData.Value.toLocaleString()}
-                        </p>
+                        <p className="text-5xl font-black mb-4">{modalData.Value.toLocaleString()}</p>
                         {modalData.Description && (
                             <p className="text-xl text-cyan-200">{modalData.Description}</p>
                         )}

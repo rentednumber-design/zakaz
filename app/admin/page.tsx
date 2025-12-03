@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getUsers, approveUser, promoteUser, demoteUser } from "../actions/adminActions";
 import { getRegionStats, updateRegionStats, RegionStat } from "../actions/mapActions";
 import { getChartData, updateChartData, ChartData, getChartConfigs, saveChartConfig, ChartConfig } from "../actions/chartActions";
@@ -31,16 +32,8 @@ function TabContainer({ activeTab, onTabChange, tabs, children }: { activeTab: s
           </button>
         ))}
       </div>
-      <div className="tab-content">
+      <div>
         {children}
-        <style jsx>{`
-          .tab-content > * {
-            display: none;
-          }
-          .tab-content > [data-tab="${activeTab}"] {
-            display: block;
-          }
-        `}</style>
       </div>
     </div>
   );
@@ -90,6 +83,7 @@ function Button({ children, onClick, variant = "default", className = "", disabl
 
 // --- Main AdminPage ---
 export default function AdminPage() {
+  const router = useRouter();
   const [users, setUsers] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -98,6 +92,7 @@ export default function AdminPage() {
   // Map
   const [mapStats, setMapStats] = useState<RegionStat[]>([]);
   const [savingMap, setSavingMap] = useState(false);
+  const [editingRegion, setEditingRegion] = useState<{ index: number; region: RegionStat } | null>(null);
 
   // Chart Data
   const [chartData, setChartData] = useState<ChartData>({ lineData: [], barData: [] });
@@ -338,37 +333,48 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-6">Admin Dashboard</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">Панель администратора</h1>
+        <button
+          onClick={() => router.push("/")}
+          className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-md border border-slate-700 transition-colors"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+          </svg>
+          На главную
+        </button>
+      </div>
 
       <TabContainer
         activeTab={activeTab}
         onTabChange={setActiveTab}
         tabs={[
-          { id: "users", label: "Users" },
-          { id: "map", label: "Map Data" },
-          { id: "chart-data", label: "Chart Data" },
-          { id: "chart-configs", label: "Chart Configs" },
-          { id: "documents", label: "Documents" },
+          { id: "users", label: "Пользователи" },
+          { id: "map", label: "Данные карты" },
+          { id: "chart-data", label: "Данные графиков" },
+          { id: "chart-configs", label: "Настройки графиков" },
+          { id: "documents", label: "Документы" },
         ]}
       >
         {/* Users Tab */}
-        <div data-tab="users">
+        {activeTab === "users" && (
           <section className="mb-12 scroll-mt-8">
-            <h2 className="text-xl font-semibold mb-4 text-slate-200">User Management</h2>
+            <h2 className="text-xl font-semibold mb-4 text-slate-200">Управление пользователями</h2>
             <div className="overflow-x-auto bg-slate-800 rounded-lg shadow-xl border border-slate-700">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-700/50 text-slate-300 border-b border-slate-600">
-                    <th className="p-4 font-semibold">Full Name</th>
-                    <th className="p-4 font-semibold">Role</th>
-                    <th className="p-4 font-semibold">Status</th>
-                    <th className="p-4 font-semibold">Actions</th>
+                    <th className="p-4 font-semibold">Полное имя</th>
+                    <th className="p-4 font-semibold">Роль</th>
+                    <th className="p-4 font-semibold">Статус</th>
+                    <th className="p-4 font-semibold">Действия</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-700">
                   {users.map(u => (
                     <tr key={u.id} className="hover:bg-slate-700/30 transition-colors">
-                      <td className="p-4 font-medium">{u.full_name || "No Name"}</td>
+                      <td className="p-4 font-medium">{u.full_name || "Без имени"}</td>
                       <td className="p-4">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${u.role === "admin" ? "bg-purple-500/20 text-purple-300" : "bg-blue-500/20 text-blue-300"}`}>
                           {u.role}
@@ -376,25 +382,25 @@ export default function AdminPage() {
                       </td>
                       <td className="p-4">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${u.approved ? "bg-green-500/20 text-green-300" : "bg-yellow-500/20 text-yellow-300"}`}>
-                          {u.approved ? "Approved" : "Pending"}
+                          {u.approved ? "Одобрен" : "Ожидает"}
                         </span>
                       </td>
                       <td className="p-4 space-x-2">
-                        {!u.approved && <Button onClick={() => handleApprove(u.id)} className="px-3 py-1 bg-green-600 hover:bg-green-500 text-white rounded text-sm">Verify</Button>}
+                        {!u.approved && <Button onClick={() => handleApprove(u.id)} className="px-3 py-1 bg-green-600 hover:bg-green-500 text-white rounded text-sm">Проверить</Button>}
                         {u.role === "admin" ? (
                           <Button
                             onClick={() => handleDemote(u.id)}
                             className="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded text-sm"
                             variant="outline"
                           >
-                            Set as Visitor
+                            Сделать посетителем
                           </Button>
                         ) : (
                           <Button
                             onClick={() => handlePromote(u.id)}
                             className="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded text-sm"
                           >
-                            Make Admin
+                            Сделать администратором
                           </Button>
                         )}
                       </td>
@@ -402,26 +408,66 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
-              {users.length === 0 && <div className="p-8 text-center text-slate-400">No users found.</div>}
+              {users.length === 0 && <div className="p-8 text-center text-slate-400">Пользователи не найдены.</div>}
             </div>
           </section>
-        </div>
+        )}
 
         {/* Map Tab */}
-        <div data-tab="map">
+        {activeTab === "map" && (
           <section className="mb-8 p-6 bg-slate-800 rounded-lg border border-slate-700">
-            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Update Map Data</h2>
+            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Обновление данных карты</h2>
+
+            {/* Regions Reference List */}
+            <div className="mb-6 p-4 bg-slate-900/50 rounded-lg border border-slate-700">
+              <h3 className="text-sm font-semibold text-slate-300 mb-3">📍 Список регионов Казахстана</h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                {[
+                  "Almaty",
+
+
+                  "Aqtöbe",
+                  "Atyrau",
+                  "South Kazakhstan",
+                  "Qaraghandy",
+                  "Qostanay",
+                  "Qyzylorda",
+                  "Mangghystau",
+                  "North Kazakhstan",
+                  "Pavlodar",
+
+                  "East Kazakhstan",
+                  "Zhambyl",
+
+                  "Aqmola",
+                  "West Kazakhstan"
+                ]
+                  .map((regionName) => (
+                    <div
+                      key={regionName}
+                      className="flex items-center gap-2 px-3 py-2 rounded-md text-sm bg-slate-800 text-slate-300 border border-slate-700"
+                    >
+                      <span className="text-base">👁️</span>
+                      <span className="truncate">{regionName}</span>
+                    </div>
+                  ))}
+              </div>
+              <p className="text-xs text-slate-500 mt-3">
+                💡 Справочный список регионов для заполнения данных.
+              </p>
+            </div>
+
             <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} disabled={uploading} className="mb-4 block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-900/30 file:text-cyan-300 hover:file:bg-cyan-900/50 cursor-pointer" />
-            {uploading && <span className="text-cyan-400 animate-pulse">Uploading...</span>}
+            {uploading && <span className="text-cyan-400 animate-pulse">Загрузка...</span>}
 
             <div className="overflow-x-auto border border-slate-700 rounded-lg mt-4">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-700/50 text-slate-300 border-b border-slate-600">
-                    <th className="p-3">Region</th>
-                    <th className="p-3">Value</th>
-                    <th className="p-3">Description</th>
-                    <th className="p-3 w-10"></th>
+                    <th className="p-3">Регион</th>
+                    <th className="p-3">Значение</th>
+                    <th className="p-3">Описание</th>
+                    <th className="p-3 w-32">Действия</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-700">
@@ -429,37 +475,111 @@ export default function AdminPage() {
                     <tr key={index} className="hover:bg-slate-700/30">
                       <td className="p-2"><Input value={stat.region} onChange={e => handleMapStatChange(index, "region", e.target.value)} /></td>
                       <td className="p-2"><Input type="number" value={String(stat.value)} onChange={e => handleMapStatChange(index, "value", Number(e.target.value))} /></td>
-                      <td className="p-2"><Input value={stat.description || ""} onChange={e => handleMapStatChange(index, "description", e.target.value)} /></td>
-                      <td className="p-2 text-center"><Button variant="destructive" onClick={() => removeMapRow(index)}>✕</Button></td>
+                      <td className="p-2">
+                        <div className="truncate max-w-xs" title={stat.description || ""}>
+                          {stat.description || "—"}
+                        </div>
+                      </td>
+                      <td className="p-2 text-center space-x-1">
+                        <Button
+                          onClick={() => setEditingRegion({ index, region: { ...stat } })}
+                          className="px-2 py-1 text-xs bg-blue-600 hover:bg-blue-500"
+                        >
+                          ✏️ Изменить
+                        </Button>
+                        <Button variant="destructive" onClick={() => removeMapRow(index)} className="px-2 py-1 text-xs">✕</Button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <Button onClick={addMapRow} className="mt-3 text-sm text-cyan-400 hover:text-cyan-300">+ Add Row</Button>
-            <Button onClick={saveMapData} className="mt-3 ml-2" disabled={savingMap}>{savingMap ? "Saving..." : "Save Changes"}</Button>
+            <Button onClick={addMapRow} className="mt-3 text-sm text-cyan-400 hover:text-cyan-300">+ Добавить строку</Button>
+            <Button onClick={saveMapData} className="mt-3 ml-2" disabled={savingMap}>{savingMap ? "Сохранение..." : "Сохранить изменения"}</Button>
+
+            {/* Edit Region Modal */}
+            {editingRegion && (
+              <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+                <div className="bg-slate-800 rounded-lg border border-slate-700 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                  <div className="p-6 border-b border-slate-700">
+                    <h3 className="text-xl font-semibold text-white">Редактировать регион</h3>
+                  </div>
+                  <div className="p-6 space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-300 mb-2">Название региона</label>
+                      <Input
+                        value={editingRegion.region.region}
+                        onChange={e => setEditingRegion({ ...editingRegion, region: { ...editingRegion.region, region: e.target.value } })}
+                        placeholder="Введите название региона"
+                        className="w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-300 mb-2">Значение</label>
+                      <Input
+                        type="number"
+                        value={String(editingRegion.region.value)}
+                        onChange={e => setEditingRegion({ ...editingRegion, region: { ...editingRegion.region, value: Number(e.target.value) } })}
+                        placeholder="Введите значение"
+                        className="w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-300 mb-2">Описание</label>
+                      <textarea
+                        value={editingRegion.region.description || ""}
+                        onChange={e => setEditingRegion({ ...editingRegion, region: { ...editingRegion.region, description: e.target.value } })}
+                        placeholder="Введите подробное описание региона"
+                        rows={6}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-y"
+                      />
+                    </div>
+                  </div>
+                  <div className="p-6 border-t border-slate-700 flex justify-end space-x-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditingRegion(null)}
+                    >
+                      Отмена
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (editingRegion) {
+                          const newStats = [...mapStats];
+                          newStats[editingRegion.index] = editingRegion.region;
+                          setMapStats(newStats);
+                          setEditingRegion(null);
+                        }
+                      }}
+                    >
+                      Сохранить
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
-        </div>
+        )}
 
         {/* Chart Data Tab */}
-        <div data-tab="chart-data">
+        {activeTab === "chart-data" && (
           <section className="mb-8 p-6 bg-slate-800 rounded-lg border border-slate-700">
-            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Chart Data Editor</h2>
+            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Редактор данных графиков</h2>
 
             {["line", "bar"].map(type => {
               const data = type === "line" ? chartData.lineData : chartData.barData;
               return (
                 <div key={type} className="mb-6">
                   <div className="flex justify-between items-center mb-2">
-                    <h3 className="text-lg font-medium text-slate-200">{type.charAt(0).toUpperCase() + type.slice(1)} Chart Data</h3>
-                    <Button onClick={() => addChartRow(type as "line" | "bar")} className="px-3 py-1 text-sm">+ Add Row</Button>
+                    <h3 className="text-lg font-medium text-slate-200">Данные {type === "line" ? "линейного" : "столбчатого"} графика</h3>
+                    <Button onClick={() => addChartRow(type as "line" | "bar")} className="px-3 py-1 text-sm">+ Добавить строку</Button>
                   </div>
                   <div className="overflow-x-auto border border-slate-700 rounded-lg">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-700/50 text-slate-300 border-b border-slate-600">
-                          <th className="p-3">Label</th>
-                          <th className="p-3">Value</th>
+                          <th className="p-3">Метка</th>
+                          <th className="p-3">Значение</th>
                           <th className="p-3 w-10"></th>
                         </tr>
                       </thead>
@@ -477,20 +597,20 @@ export default function AdminPage() {
                 </div>
               );
             })}
-            <Button onClick={saveChartData} disabled={savingCharts}>{savingCharts ? "Saving..." : "Save Changes"}</Button>
+            <Button onClick={saveChartData} disabled={savingCharts}>{savingCharts ? "Сохранение..." : "Сохранить изменения"}</Button>
           </section>
-        </div>
+        )}
 
         {/* Chart Configs Tab */}
-        <div data-tab="chart-configs">
+        {activeTab === "chart-configs" && (
           <section className="mb-8 p-6 bg-slate-800 rounded-lg border border-slate-700">
-            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Chart Configs</h2>
+            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Настройки графиков</h2>
             <div className="space-y-3">
               {chartConfigs.map(config => (
                 <Card key={config.chart_type}>
                   <CardHeader>
                     <CardTitle>{config.chart_type}</CardTitle>
-                    <Button onClick={() => setEditingConfig(config)}>Edit</Button>
+                    <Button onClick={() => setEditingConfig(config)}>Редактировать</Button>
                   </CardHeader>
                   <CardContent>
                     <pre className="text-sm text-slate-300">{JSON.stringify(config, null, 2)}</pre>
@@ -499,34 +619,34 @@ export default function AdminPage() {
               ))}
               {editingConfig && (
                 <div className="p-4 mt-4 bg-slate-700 rounded">
-                  <h3 className="text-lg font-medium text-white">Edit {editingConfig.chart_type}</h3>
+                  <h3 className="text-lg font-medium text-white">Редактировать {editingConfig.chart_type}</h3>
                   <div className="space-y-4 mt-4">
                     <div>
-                      <label className="block text-sm font-medium text-slate-300 mb-1">Display Name</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-1">Отображаемое имя</label>
                       <Input
                         value={editingConfig.display_name}
                         onChange={e => setEditingConfig({ ...editingConfig, display_name: e.target.value })}
-                        placeholder="Chart Name"
+                        placeholder="Название графика"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-300 mb-1">Description</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-1">Описание</label>
                       <Input
                         value={editingConfig.description || ""}
                         onChange={e => setEditingConfig({ ...editingConfig, description: e.target.value })}
-                        placeholder="Chart Description"
+                        placeholder="Описание графика"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-300 mb-1">Website Name</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-1">Название сайта</label>
                       <Input
                         value={editingConfig.website_name || ""}
                         onChange={e => setEditingConfig({ ...editingConfig, website_name: e.target.value })}
-                        placeholder="Website Name"
+                        placeholder="Название сайта"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-slate-300 mb-1">Website Logo URL</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-1">URL логотипа сайта</label>
                       <Input
                         value={editingConfig.website_logo_url || ""}
                         onChange={e => setEditingConfig({ ...editingConfig, website_logo_url: e.target.value })}
@@ -535,23 +655,23 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <div className="mt-2 flex space-x-2">
-                    <Button onClick={handleSaveConfig}>Save</Button>
-                    <Button variant="destructive" onClick={() => setEditingConfig(null)}>Cancel</Button>
+                    <Button onClick={handleSaveConfig}>Сохранить</Button>
+                    <Button variant="destructive" onClick={() => setEditingConfig(null)}>Отмена</Button>
                   </div>
                 </div>
               )}
             </div>
           </section>
-        </div>
+        )}
 
         {/* Documents Tab */}
-        <div data-tab="documents">
+        {activeTab === "documents" && (
           <section className="mb-8 p-6 bg-slate-800 rounded-lg border border-slate-700">
-            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Document Management</h2>
+            <h2 className="text-xl font-semibold mb-4 text-cyan-300">Управление документами</h2>
 
             <div className="mb-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Upload Document (PDF, DOCX, TXT)</label>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Загрузить документ (PDF, DOCX, TXT)</label>
                 <input
                   type="file"
                   accept=".pdf,.docx,.txt"
@@ -559,7 +679,7 @@ export default function AdminPage() {
                   disabled={uploadingDoc}
                   className="block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-900/30 file:text-cyan-300 hover:file:bg-cyan-900/50 cursor-pointer"
                 />
-                {uploadingDoc && <p className="mt-2 text-cyan-400 animate-pulse">Processing document... This may take a moment.</p>}
+                {uploadingDoc && <p className="mt-2 text-cyan-400 animate-pulse">Обработка документа... Это может занять некоторое время.</p>}
               </div>
 
               {/* Collapsible Document Groups */}
@@ -587,11 +707,11 @@ export default function AdminPage() {
                         {groupDocs.map(doc => (
                           <div key={doc.id} className="px-3 py-2 bg-slate-700/50 rounded flex justify-between items-center">
                             <span>{doc.filename}</span>
-                            <button 
+                            <button
                               onClick={() => handleDeleteDocument(doc.id)}
                               className="text-red-400 hover:text-red-300 text-sm"
                             >
-                              Delete
+                              Удалить
                             </button>
                           </div>
                         ))}
@@ -606,8 +726,8 @@ export default function AdminPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-700/50 text-slate-300 border-b border-slate-600">
-                    <th className="p-3">Filename</th>
-                    <th className="p-3">Type</th>
+                    <th className="p-3">Имя файла</th>
+                    <th className="p-3">Тип</th>
                     <th className="p-3">ID</th>
                     <th className="p-3 w-10"></th>
                   </tr>
@@ -619,20 +739,20 @@ export default function AdminPage() {
                       <td className="p-3 text-slate-400 text-sm">{doc.type}</td>
                       <td className="p-3 text-slate-400 text-sm">{doc.id}</td>
                       <td className="p-3 text-center">
-                        <Button variant="destructive" onClick={() => handleDeleteDocument(doc.id)} className="px-2 py-1 text-xs">Delete</Button>
+                        <Button variant="destructive" onClick={() => handleDeleteDocument(doc.id)} className="px-2 py-1 text-xs">Удалить</Button>
                       </td>
                     </tr>
                   ))}
                   {documents.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="p-4 text-center text-slate-500">No documents uploaded yet.</td>
+                      <td colSpan={4} className="p-4 text-center text-slate-500">Документы еще не загружены.</td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
           </section>
-        </div>
+        )}
       </TabContainer>
     </div>
   );
