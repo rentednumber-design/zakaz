@@ -2,50 +2,48 @@
 
 import React from "react";
 import KazakhstanMap from "../components/map";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function MapPage() {
-    return (
-        <>
-            <section className="relative min-h-screen w-full bg-[#0a1628] overflow-x-hidden flex flex-col items-center justify-start py-20">
-                {/* Background gradients */}
-                <div className="absolute inset-0 pointer-events-none">
-                    <div className="absolute bottom-0 left-0 w-full h-96 bg-gradient-to-t from-cyan-900/20 via-transparent to-transparent" />
-                    <div
-                        className="absolute inset-0 opacity-40"
-                        style={{
-                            backgroundImage: `radial-gradient(circle at 20% 20%, #00ffff22 0%, transparent 50%),
-                                radial-gradient(circle at 80% 30%, #00ffff1a 0%, transparent 50%),
-                                radial-gradient(circle at 50% 80%, #00ffff15 0%, transparent 60%)`,
-                            animation: "float 25s ease-in-out infinite"
-                        }}
-                    />
-                    <div className="absolute bottom-0 w-full h-64 bg-gradient-to-t from-[#0a1628] via-[#0a1628]/80 to-transparent" />
-                </div>
+  const { t } = useLanguage();
 
-                {/* Page Header */}
-                <div className="relative z-10 text-center mb-12 px-8">
-                    <h1
-                        className="text-5xl md:text-6xl font-black tracking-tighter leading-none text-transparent"
-                        style={{
-                            background: "linear-gradient(90deg, #ffffff 0%, #a0f7ff 60%, #00ffff 100%)",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                            textShadow: "0 0 40px rgba(0,255,255,0.5)"
-                        }}
-                    >
-                        ҚАЗАҚСТАН КАРТАСЫ
-                    </h1>
+  return (
+    <section
+      id="Map"
+      className="relative min-h-screen w-full bg-[#0a1628] overflow-x-hidden flex flex-col items-center py-20"
+    >
+      {/* Glow background (lightweight) */}
+      <div className="absolute inset-0 pointer-events-none -z-10">
+        {/* Top soft glow */}
+        <div className="absolute top-40 left-1/2 -translate-x-1/2 w-[70vw] h-[50vh] bg-cyan-500/20 blur-[120px]" />
 
-                    <p className="mt-6 text-cyan-100 text-lg md:text-xl max-w-3xl mx-auto font-light leading-relaxed">
-                        Қазақстанның 20 аймағын зерттеп, әр аймаққа арналған статистиканы көріңіз. Курсорды апар...
-                    </p>
-                </div>
+        {/* Bottom fade */}
+        <div className="absolute bottom-0 w-full h-60 bg-gradient-to-t from-[#0a1628] to-transparent" />
+      </div>
 
-                {/* Centered Map */}
-                <div className="relative z-10 flex justify-center items-center w-full mt-10">
-                    <KazakhstanMap />
-                </div>
-            </section>
-        </>
-    );
+      {/* Header */}
+      <div className="relative text-center mb-14 px-8">
+        <h1
+          className="text-5xl md:text-6xl font-black tracking-tighter leading-none text-transparent"
+          style={{
+            background:
+              "linear-gradient(90deg, #ffffff 0%, #a0f7ff 60%, #00ffff 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          {t("kazakhstanMap")}
+        </h1>
+
+        <p className="mt-6 text-cyan-100 text-lg md:text-xl max-w-3xl mx-auto font-light">
+          {t("mapDescription")}
+        </p>
+      </div>
+
+      {/* Map */}
+      <div className="relative flex justify-center items-center w-full mt-8">
+        <KazakhstanMap />
+      </div>
+    </section>
+  );
 }
