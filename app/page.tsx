@@ -6,6 +6,8 @@ import Hero from "./components/Hero";
 import About from "./components/About";
 import LoadingSpinner from "./components/ui/LoadingSpinner";
 import Footer from "./components/Footer";
+import VirtualAssistant from "./components/VirtualAssistant";
+
 // Dynamically import heavy components
 const Statistics = dynamic(() => import("./components/Statistics"), {
   ssr: false,
@@ -57,7 +59,10 @@ export default function Home() {
         </div>
       </main>
 
-      <Footer/>
+      <Footer />
+
+      {/* Virtual Assistant */}
+      <VirtualAssistant />
     </div>
   );
 }
