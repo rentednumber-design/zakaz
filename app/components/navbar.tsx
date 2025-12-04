@@ -5,6 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Navbar() {
     const { user, signOut } = useAuth();
@@ -40,21 +41,11 @@ export default function Navbar() {
                 {/* Glowing Logo */}
                 <Link href="/" className="flex items-center gap-4">
                     <div className="relative">
-                        {/* Cyan ring logo */}
-                        <div className="w-12 h-12 rounded-full border-2 border-cyan-400 flex items-center justify-center
-                            shadow-lg shadow-cyan-500/50
-                            animate-pulse">
-                            <div className="w-8 h-8 rounded-full bg-cyan-400 blur-md absolute" />
-                            <span className="text-xl font-black z-10">АП</span>
-                        </div>
+                        {/* Glowing Logo */}
+                        <Image src="/logo.png" className="shadow-lg shadow-cyan-500/50 animate-pulse rounded-full" alt="Logo" width={50} height={50} />
                     </div>
 
-                    <h1
-                        className="text-2xl font-black tracking-wider"
-                        style={{
-
-                        }}
-                    >
+                    <h1 className="text-2xl font-black tracking-wider">
                         ARPENOV PROJECT
                     </h1>
                 </Link>
