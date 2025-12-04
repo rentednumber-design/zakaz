@@ -34,7 +34,7 @@ export default function Navbar() {
     };
 
     return (
-        <nav className="absolute backdrop-blur-sm top-0 left-0 right-0 z-50 flex justify-between items-center py-6 px-8 lg:px-16 text-white">
+        <nav className="absolute backdrop-blur-sm bg-black/50 top-0 left-0 right-0 z-50 flex justify-between items-center py-6 px-8 lg:px-16 text-white">
             {/* Left: Logo + Menu */}
             <div className="flex items-center gap-12">
                 {/* Glowing Logo */}
@@ -52,11 +52,7 @@ export default function Navbar() {
                     <h1
                         className="text-2xl font-black tracking-wider"
                         style={{
-                            textShadow: `
-                 0 0 10px #0ff,
-  0 0 20px #0ff,
-  0 0 40px #0ff
-              `
+
                         }}
                     >
                         ARPENOV PROJECT
