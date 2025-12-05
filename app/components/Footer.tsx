@@ -1,80 +1,106 @@
-import { useLanguage } from "../contexts/LanguageContext";
-import { Paintbrush, Slash, Instagram, Youtube, Send } from "lucide-react";
+import { Instagram, Youtube, Mail, MessageCircle, Send } from "lucide-react";
 
 export default function Footer() {
-  const { t } = useLanguage();
-
   return (
-    <section className="relative border-t border-white/10 pt-14 pb-8 bg-transparent">
-      {/* Soft top glow */}
-      <div className="absolute inset-0 -z-10 pointer-events-none">
-        <div className="absolute left-1/2 -translate-x-1/2 -top-10 w-[80vw] max-w-4xl h-40 bg-violet-500/20 blur-[90px]" />
-      </div>
+    <footer className="relative bg-[#0a0a1f] border-t border-white/5 py-20 overflow-hidden">
+      {/* Soft cyan glow at the top – exactly like in your preview */}
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-cyan-500/20 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6">
+        <div className="flex flex-col lg:flex-row justify-between items-start gap-12">
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-
-          {/* Brand */}
-          <div>
-            <div className="flex items-center gap-3">
-              <Paintbrush className="w-6 h-6 text-white" />
-              <span className="text-xl font-semibold tracking-tight">Arpenov</span>
+          {/* Left Side: Logo + Description */}
+          <div className="flex items-start gap-8">
+            {/* Logo – Two placeholder images side by side */}
+            <div className="flex items-center -space-x-4">
+              {/* Triangle "A" part */}
+              <img
+                src="/logo.png"
+                alt="Absenov Logo"
+                className="w-24 h-24 object-contain z-10"
+              />
+              {/* Main text logo */}
+              <img
+                src="/logo2.png"
+                alt="ABSENOV PhD Project"
+                className="h-20 object-contain"
+              />
             </div>
 
-            <p className="mt-4 text-sm text-white/70">
-              {t("footerText")}
-            </p>
+            {/* Text content */}
+            <div className="max-w-lg text-white/90">
+              <p className="text-sm leading-relaxed">
+                Бакберген Абсенов
+                <br />
+                Докторант Академии государственного управления при Президенте Республики Казахстан
+              </p>
+
+              <p className="mt-8 text-cyan-400 font-medium text-sm">
+                Тема докторского проекта:
+              </p>
+              <p className="mt-2 text-sm leading-relaxed">
+                Совершенствование инструментов управления водными ресурсами в условиях цифровизации.
+              </p>
+            </div>
           </div>
 
-          {/* Pages */}
-          <div>
-            <h4 className="text-lg font-semibold">{t("footerTemplatePages")}</h4>
-            <ul className="mt-4 space-y-2 text-sm">
-              <li><a href="#" className="text-white/70 hover:text-white">{t("homeLink")}</a></li>
-              <li><a href="#About" className="text-white/70 hover:text-white">{t("aboutLink")}</a></li>
-              <li><a href="#Map" className="text-white/70 hover:text-white">{t("mapLink")}</a></li>
-            </ul>
-          </div>
+          {/* Right Side: Social Icons + Copyright */}
+          <div className="flex flex-col items-end gap-10">
+            {/* Social Icons – exactly the same colors and order as your image */}
+            <div className="flex items-center gap-5">
+              {/* WhatsApp – Green */}
+              <a
+                href="https://wa.me/7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center hover:scale-110 transition"
+              >
+                <MessageCircle className="w-8 h-8 text-white" />
+              </a>
 
-          {/* Social */}
-          <div>
-            <h4 className="text-lg font-semibold">{t("footerSocial")}</h4>
-            <ul className="mt-4 space-y-2 text-sm">
-              <li>
-                <a href="#" className="inline-flex items-center gap-2 text-white/70 hover:text-white">
-                  <Send className="w-4 h-4" /> Telegram
-                </a>
-              </li>
-              <li>
-                <a href="#" className="inline-flex items-center gap-2 text-white/70 hover:text-white">
-                  <Instagram className="w-4 h-4" /> Instagram
-                </a>
-              </li>
-              <li>
-                <a href="#" className="inline-flex items-center gap-2 text-white/70 hover:text-white">
-                  <Youtube className="w-4 h-4" /> YouTube
-                </a>
-              </li>
-            </ul>
-          </div>
+              {/* YouTube – Red */}
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 bg-[#FF0000] rounded-full flex items-center justify-center hover:scale-110 transition"
+              >
+                <Youtube className="w-8 h-8 text-white" />
+              </a>
 
+              {/* Mail – Gradient (pink/orange) */}
+              <a
+                href="mailto:info@absenov.kz"
+                className="w-14 h-14 bg-gradient-to-br from-pink-500 to-orange-500 rounded-full flex items-center justify-center hover:scale-110 transition"
+              >
+                <Mail className="w-7 h-7 text-white" />
+              </a>
+
+              {/* Instagram – Original gradient */}
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-14 h-14 bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 rounded-full flex items-center justify-center hover:scale-110 transition"
+              >
+                <Instagram className="w-7 h-7 text-white" />
+              </a>
+              <a href="https://t.me/baqber" target="_blank" rel="noopener noreferrer" className="w-14 h-14 bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400 rounded-full flex items-center justify-center hover:scale-110 transition">
+                <Send className="w-7 h-7 text-white" />
+              </a>
+            </div>
+
+            {/* Copyright */}
+            <div className="text-right">
+              <p className="text-white/60 text-sm leading-tight">
+                Absenov Project 2025
+                <br />
+                Все права защищены
+              </p>
+            </div>
+          </div>
         </div>
-
-        {/* Bottom */}
-        <div className="mt-10 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between text-sm gap-4">
-          <p className="text-white/60">
-            {new Date().getFullYear()} © {t("footerText")}
-          </p>
-
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-white/60 hover:text-white">{t("footerTerms")}</a>
-            <span className="hidden sm:block w-px h-4 bg-white/10" />
-            <a href="#" className="text-white/60 hover:text-white">{t("footerPrivacy")}</a>
-          </div>
-        </div>
-
       </div>
-    </section>
+    </footer>
   );
 }

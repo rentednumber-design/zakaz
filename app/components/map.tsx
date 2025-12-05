@@ -13,6 +13,30 @@ interface RegionStats {
     Description?: string;
 }
 
+// ID to Name mapping
+const REGION_ID_TO_NAME: { [key: string]: string } = {
+    "KZ10": "Abai",
+    "KZ11": "Akmola",
+    "KZ15": "Aktobe",
+    "KZ19": "Almaty",
+    "KZ23": "Atyrau",
+    "KZ27": "West Kazakhstan",
+    "KZ31": "Jambyl",
+    "KZ33": "Jetisu",
+    "KZ35": "Karaganda",
+    "KZ39": "Kostanay",
+    "KZ43": "Kyzylorda",
+    "KZ47": "Mangystau",
+    "KZ55": "Pavlodar",
+    "KZ59": "North Kazakhstan",
+    "KZ61": "Turkestan",
+    "KZ62": "Ulytau",
+    "KZ63": "East Kazakhstan",
+    "KZ71": "Astana",
+    "KZ75": "Almaty (city)",
+    "KZ79": "Shymkent (city)"
+};
+
 const KazakhstanMap: React.FC = () => {
     const [hovered, setHovered] = useState<string>("");
     const [clicked, setClicked] = useState<string>("");
@@ -25,8 +49,9 @@ const KazakhstanMap: React.FC = () => {
         const fetchData = async () => {
             const data = await getRegionStats();
             if (data) {
+                // Map DB region IDs to names immediately
                 const formattedData = data.map((d: RegionStat) => ({
-                    Region: d.region,
+                    Region: REGION_ID_TO_NAME[d.region] || d.region,
                     Value: d.value,
                     Description: d.description,
                 }));
@@ -40,12 +65,13 @@ const KazakhstanMap: React.FC = () => {
         return Object.fromEntries(mapData.map((d) => [d.Region.trim().toLowerCase(), d]));
     }, [mapData]);
 
+    const getRegionName = (id: string) => REGION_ID_TO_NAME[id] || id;
     const normalize = (name: string) => name.trim().toLowerCase();
 
     const getIntensity = (regionName: string) => {
         const value = stats[normalize(regionName)]?.Value || 0;
-        if (value > 1000) return 1;
-        if (value > 500) return 0.7;
+        if (value > 1000000) return 1;
+        if (value > 500000) return 0.7;
         return 0.4;
     };
 
@@ -58,7 +84,6 @@ const KazakhstanMap: React.FC = () => {
             className="w-full h-full flex items-center justify-center relative overflow-visible"
             onMouseMove={handleMouseMove}
         >
-            {/* RESPONSIVE MAP WRAPPER */}
             <div className="w-full max-w-[1100px] aspect-[1.3]">
                 <ComposableMap
                     projection="geoMercator"
@@ -73,25 +98,26 @@ const KazakhstanMap: React.FC = () => {
                             const seen = new Set<string>();
                             return geographies
                                 .filter((geo) => {
-                                    const region = (geo.properties.NAME_1 || geo.properties.name) as string;
+                                    const region = (geo.properties.id || geo.properties.name) as string;
                                     if (seen.has(region)) return false;
                                     seen.add(region);
                                     return true;
                                 })
                                 .map((geo) => {
-                                    const name = (geo.properties.NAME_1 || geo.properties.name) as string;
-                                    const isHovered = hovered === name;
-                                    const isClicked = clicked === name;
+                                    const regionId = geo.properties.id as string;
+                                    const name = getRegionName(regionId);
+                                    const isHovered = hovered === regionId;
+                                    const isClicked = clicked === regionId;
                                     const intensity = getIntensity(name);
 
                                     return (
                                         <Geography
                                             key={geo.rsmKey}
                                             geography={geo}
-                                            onMouseEnter={() => setHovered(name)}
+                                            onMouseEnter={() => setHovered(regionId)}
                                             onMouseLeave={() => setHovered("")}
                                             onClick={() => {
-                                                setClicked(name);
+                                                setClicked(regionId);
                                                 setModalData(stats[normalize(name)] || { Region: name, Value: 0 });
                                                 setTimeout(() => setClicked(""), 600);
                                             }}
@@ -99,7 +125,7 @@ const KazakhstanMap: React.FC = () => {
                                                 default: {
                                                     fill: `rgba(0,255,255,${intensity * 0.3})`,
                                                     stroke: "#00ffff",
-                                                    strokeWidth: isHovered || isClicked ? 4 : 2,
+                                                    strokeWidth: isHovered || isClicked ? 2 : 1,
                                                     outline: "none",
                                                     filter: isClicked
                                                         ? "url(#inner-glow)"
@@ -112,13 +138,13 @@ const KazakhstanMap: React.FC = () => {
                                                 hover: {
                                                     fill: "rgba(0,255,255,0.6)",
                                                     stroke: "#00ffff",
-                                                    strokeWidth: 5,
+                                                    strokeWidth: 2,
                                                     filter: "url(#neon-glow)",
                                                 },
                                                 pressed: {
                                                     fill: "rgba(0,255,255,0.9)",
                                                     stroke: "#00ffff",
-                                                    strokeWidth: 6,
+                                                    strokeWidth: 2,
                                                     filter: "url(#inner-glow)",
                                                 },
                                             }}
@@ -142,13 +168,13 @@ const KazakhstanMap: React.FC = () => {
                         transform: "translate(-10%, -10%)",
                     }}
                 >
-                    <div className="font-bold">{hovered}</div>
+                    <div className="font-bold">{getRegionName(hovered)}</div>
                     <div className="text-sm">
-                        {t("valueLabel")}: {stats[normalize(hovered)]?.Value?.toLocaleString() || 0}
+                        {t("valueLabel")}: {stats[normalize(getRegionName(hovered))]?.Value?.toLocaleString() || 0}
                     </div>
-                    {stats[normalize(hovered)]?.Description && (
+                    {stats[normalize(getRegionName(hovered))]?.Description && (
                         <div className="text-xs text-cyan-200 mt-1">
-                            {stats[normalize(hovered)]?.Description?.slice(0, 10) + "..."}
+                            {stats[normalize(getRegionName(hovered))]?.Description?.slice(0, 10) + "..."}
                         </div>
                     )}
                 </div>

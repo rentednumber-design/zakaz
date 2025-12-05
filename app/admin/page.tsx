@@ -6,6 +6,7 @@ import { getUsers, approveUser, promoteUser, demoteUser } from "../actions/admin
 import { getRegionStats, updateRegionStats, RegionStat } from "../actions/mapActions";
 import { getChartData, updateChartData, ChartData, getChartConfigs, saveChartConfig, ChartConfig } from "../actions/chartActions";
 import { getDocuments, deleteDocument } from "../actions/documentActions";
+import { newsData as initialNewsData, NewsItem } from "../data/newsData";
 
 type Profile = {
   id: string;
@@ -15,6 +16,34 @@ type Profile = {
   role?: string;
   created_at?: string;
 };
+
+/**
+ * Official Kazakhstan regions mapping (ISO 3166-2:KZ)
+ * Use these ISO codes or region names in the admin panel
+ */
+const KAZAKHSTAN_REGIONS: Record<string, string> = {
+  "KZ10": "Abai",
+  "KZ11": "Akmola",
+  "KZ15": "Aktobe",
+  "KZ19": "Almaty",
+  "KZ23": "Atyrau",
+  "KZ27": "West Kazakhstan",
+  "KZ31": "Jambyl",
+  "KZ33": "Jetisu",
+  "KZ35": "Karaganda",
+  "KZ39": "Kostanay",
+  "KZ43": "Kyzylorda",
+  "KZ47": "Mangystau",
+  "KZ55": "Pavlodar",
+  "KZ59": "North Kazakhstan",
+  "KZ61": "Turkestan",
+  "KZ62": "Ulytau",
+  "KZ63": "East Kazakhstan",
+  "KZ71": "Astana",
+  "KZ75": "Almaty (city)",
+  "KZ79": "Shymkent (city)"
+};
+
 
 // --- UI Components ---
 function TabContainer({ activeTab, onTabChange, tabs, children }: { activeTab: string; onTabChange: (tab: string) => void; tabs: { id: string; label: string }[]; children: React.ReactNode }) {
@@ -105,6 +134,14 @@ export default function AdminPage() {
   // Documents
   const [documents, setDocuments] = useState<any[]>([]);
   const [uploadingDoc, setUploadingDoc] = useState(false);
+
+  // News
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
+  const [isAddingNews, setIsAddingNews] = useState(false);
+  const [newsForm, setNewsForm] = useState({ title: "", description: "", image_url: "" });
+  const [uploadingNewsImage, setUploadingNewsImage] = useState(false);
+  const [newsImagePreview, setNewsImagePreview] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   // Toggle group expansion
@@ -121,6 +158,7 @@ export default function AdminPage() {
     loadChartData();
     loadChartConfigs();
     loadDocuments();
+    loadNews();
   }, []);
 
   // --- Users ---
@@ -146,7 +184,28 @@ export default function AdminPage() {
   // --- Map ---
   async function loadMapData() {
     const data = await getRegionStats();
-    setMapStats(data || []);
+
+    // If no data exists, create default entries for all Kazakhstan regions
+    if (!data || data.length === 0) {
+      const defaultRegions = Object.keys(KAZAKHSTAN_REGIONS).map(isoCode => ({
+        region: isoCode,
+        value: 0,
+        description: ""
+      }));
+      setMapStats(defaultRegions);
+    } else {
+      // Ensure all regions are present, add missing ones
+      const existingRegions = new Set(data.map(d => d.region));
+      const missingRegions = Object.keys(KAZAKHSTAN_REGIONS)
+        .filter(code => !existingRegions.has(code))
+        .map(code => ({
+          region: code,
+          value: 0,
+          description: ""
+        }));
+
+      setMapStats([...data, ...missingRegions]);
+    }
   }
   function handleMapStatChange(index: number, field: keyof RegionStat, value: string | number) {
     const newStats = [...mapStats];
@@ -329,6 +388,61 @@ export default function AdminPage() {
     }
   }
 
+  // --- News ---
+  async function loadNews() {
+    setNewsItems([...initialNewsData]);
+  }
+
+  function handleNewsChange(index: number, field: keyof NewsItem, value: string) {
+    const newItems = [...newsItems];
+    newItems[index] = { ...newItems[index], [field]: value };
+    setNewsItems(newItems);
+  }
+
+  function saveNewsToFile() {
+    // Generate the TypeScript file content
+    const fileContent = `export type NewsItem = {
+    id: number;
+    title: string;
+    description: string;
+    image_url: string;
+};
+
+// Hardcoded news data - edit these directly to change news content
+export const newsData: NewsItem[] = [
+${newsItems.map(item => `    {
+        id: ${item.id},
+        title: "${item.title.replace(/"/g, '\\"')}",
+        description: "${item.description.replace(/"/g, '\\"')}",
+        image_url: "${item.image_url}"
+    }`).join(',\n')}
+];
+
+// Helper function to get all news
+export function getNewsData(): NewsItem[] {
+    return newsData;
+}
+
+// Helper function to get latest N news items
+export function getLatestNews(limit: number = 3): NewsItem[] {
+    return newsData.slice(0, limit);
+}
+`;
+
+    // Create a blob and download
+    const blob = new Blob([fileContent], { type: 'text/typescript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'newsData.ts';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    alert('Файл newsData.ts скачан! Замените файл app/data/newsData.ts и перезапустите сервер.');
+  }
+
   if (loading) return <div className="p-8 text-white">Loading...</div>;
 
   return (
@@ -355,6 +469,7 @@ export default function AdminPage() {
           { id: "chart-data", label: "Данные графиков" },
           { id: "chart-configs", label: "Настройки графиков" },
           { id: "documents", label: "Документы" },
+          { id: "news", label: "Новости" },
         ]}
       >
         {/* Users Tab */}
@@ -420,40 +535,20 @@ export default function AdminPage() {
 
             {/* Regions Reference List */}
             <div className="mb-6 p-4 bg-slate-900/50 rounded-lg border border-slate-700">
-              <h3 className="text-sm font-semibold text-slate-300 mb-3">📍 Список регионов Казахстана</h3>
+              <h3 className="text-sm font-semibold text-slate-300 mb-3">📍 Официальные регионы Казахстана (ISO 3166-2:KZ)</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                {[
-                  "Almaty",
-
-
-                  "Aqtöbe",
-                  "Atyrau",
-                  "South Kazakhstan",
-                  "Qaraghandy",
-                  "Qostanay",
-                  "Qyzylorda",
-                  "Mangghystau",
-                  "North Kazakhstan",
-                  "Pavlodar",
-
-                  "East Kazakhstan",
-                  "Zhambyl",
-
-                  "Aqmola",
-                  "West Kazakhstan"
-                ]
-                  .map((regionName) => (
-                    <div
-                      key={regionName}
-                      className="flex items-center gap-2 px-3 py-2 rounded-md text-sm bg-slate-800 text-slate-300 border border-slate-700"
-                    >
-                      <span className="text-base">👁️</span>
-                      <span className="truncate">{regionName}</span>
-                    </div>
-                  ))}
+                {Object.entries(KAZAKHSTAN_REGIONS).map(([code, name]) => (
+                  <div
+                    key={code}
+                    className="flex items-center gap-2 px-3 py-2 rounded-md text-sm bg-slate-800 text-slate-300 border border-slate-700"
+                  >
+                    <span className="text-cyan-400 font-mono text-xs">{code}</span>
+                    <span className="truncate">{name}</span>
+                  </div>
+                ))}
               </div>
               <p className="text-xs text-slate-500 mt-3">
-                💡 Справочный список регионов для заполнения данных.
+                💡 Используйте только эти официальные названия регионов или ISO коды.
               </p>
             </div>
 
@@ -473,7 +568,20 @@ export default function AdminPage() {
                 <tbody className="divide-y divide-slate-700">
                   {mapStats.map((stat, index) => (
                     <tr key={index} className="hover:bg-slate-700/30">
-                      <td className="p-2"><Input value={stat.region} onChange={e => handleMapStatChange(index, "region", e.target.value)} /></td>
+                      <td className="p-2">
+                        <select
+                          value={stat.region}
+                          onChange={e => handleMapStatChange(index, "region", e.target.value)}
+                          className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        >
+                          <option value="">Выберите регион...</option>
+                          {Object.entries(KAZAKHSTAN_REGIONS).map(([code, name]) => (
+                            <option key={code} value={code}>
+                              {code} - {name}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
                       <td className="p-2"><Input type="number" value={String(stat.value)} onChange={e => handleMapStatChange(index, "value", Number(e.target.value))} /></td>
                       <td className="p-2">
                         <div className="truncate max-w-xs" title={stat.description || ""}>
@@ -494,8 +602,24 @@ export default function AdminPage() {
                 </tbody>
               </table>
             </div>
-            <Button onClick={addMapRow} className="mt-3 text-sm text-cyan-400 hover:text-cyan-300">+ Добавить строку</Button>
-            <Button onClick={saveMapData} className="mt-3 ml-2" disabled={savingMap}>{savingMap ? "Сохранение..." : "Сохранить изменения"}</Button>
+            <div className="flex gap-2 mt-3">
+              <Button onClick={addMapRow} variant="outline" className="text-sm">+ Добавить строку</Button>
+              <Button
+                onClick={() => {
+                  const allRegions = Object.keys(KAZAKHSTAN_REGIONS).map(isoCode => ({
+                    region: isoCode,
+                    value: 0,
+                    description: ""
+                  }));
+                  setMapStats(allRegions);
+                }}
+                variant="outline"
+                className="text-sm"
+              >
+                🔄 Сбросить на все регионы
+              </Button>
+              <Button onClick={saveMapData} disabled={savingMap}>{savingMap ? "Сохранение..." : "Сохранить изменения"}</Button>
+            </div>
 
             {/* Edit Region Modal */}
             {editingRegion && (
@@ -507,12 +631,18 @@ export default function AdminPage() {
                   <div className="p-6 space-y-4">
                     <div>
                       <label className="block text-sm font-medium text-slate-300 mb-2">Название региона</label>
-                      <Input
+                      <select
                         value={editingRegion.region.region}
                         onChange={e => setEditingRegion({ ...editingRegion, region: { ...editingRegion.region, region: e.target.value } })}
-                        placeholder="Введите название региона"
-                        className="w-full"
-                      />
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      >
+                        <option value="">Выберите регион...</option>
+                        {Object.entries(KAZAKHSTAN_REGIONS).map(([code, name]) => (
+                          <option key={code} value={code}>
+                            {code} - {name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-slate-300 mb-2">Значение</label>
@@ -750,6 +880,96 @@ export default function AdminPage() {
                   )}
                 </tbody>
               </table>
+            </div>
+          </section>
+        )}
+
+        {/* News Tab */}
+        {activeTab === "news" && (
+          <section className="mb-8 p-6 bg-slate-800 rounded-lg border border-slate-700">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-semibold text-cyan-300">Управление новостями</h2>
+              <Button onClick={saveNewsToFile} className="px-4 py-2 bg-green-600 hover:bg-green-500">
+                💾 Сохранить изменения
+              </Button>
+            </div>
+
+            <div className="mb-4 p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
+              <p className="text-sm text-blue-300">
+                ℹ️ <strong>Инструкция:</strong> Отредактируйте новости ниже, затем нажмите "Сохранить изменения".
+                Файл newsData.ts будет скачан. Замените файл <code className="bg-slate-900 px-1 rounded">app/data/newsData.ts</code> и перезапустите сервер.
+              </p>
+            </div>
+
+            {/* News Editor */}
+            <div className="space-y-6">
+              {newsItems.map((news, index) => (
+                <div
+                  key={news.id}
+                  className="bg-slate-900 rounded-lg p-6 border border-slate-700"
+                >
+                  <div className="flex items-start gap-4">
+                    {/* Preview */}
+                    <div className="flex-shrink-0">
+                      <div className="w-32 h-32 rounded-lg overflow-hidden border border-slate-700">
+                        <img
+                          src={news.image_url}
+                          alt={news.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <p className="text-xs text-slate-500 mt-2">ID: {news.id}</p>
+                    </div>
+
+                    {/* Form Fields */}
+                    <div className="flex-1 space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                          Заголовок
+                        </label>
+                        <Input
+                          value={news.title}
+                          onChange={(e) => handleNewsChange(index, 'title', e.target.value)}
+                          className="w-full"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                          Описание
+                        </label>
+                        <textarea
+                          value={news.description}
+                          onChange={(e) => handleNewsChange(index, 'description', e.target.value)}
+                          rows={3}
+                          className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-y"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                          URL изображения
+                        </label>
+                        <Input
+                          value={news.image_url}
+                          onChange={(e) => handleNewsChange(index, 'image_url', e.target.value)}
+                          placeholder="/news/news1.jpg"
+                          className="w-full"
+                        />
+                        <p className="text-xs text-slate-500 mt-1">
+                          Поместите изображения в папку <code className="bg-slate-800 px-1 rounded">public/news/</code>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <Button onClick={saveNewsToFile} className="px-6 py-2 bg-green-600 hover:bg-green-500">
+                💾 Сохранить все изменения
+              </Button>
             </div>
           </section>
         )}

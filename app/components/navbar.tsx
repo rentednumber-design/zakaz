@@ -40,29 +40,22 @@ export default function Navbar() {
             <div className="flex items-center gap-12">
                 {/* Glowing Logo */}
                 <Link href="/" className="flex items-center gap-4">
-                    <div className="relative">
-                        {/* Glowing Logo */}
-                        <Image src="/logo.png" className="shadow-lg shadow-cyan-500/50 animate-pulse rounded-full" alt="Logo" width={50} height={50} />
-                    </div>
-
-                    <h1 className="text-2xl font-black tracking-wider">
-                        ARPENOV PROJECT
-                    </h1>
+                    <Image src="/logo2.png" className="" alt="Logo" width={200} height={100} />
                 </Link>
 
                 {/* Desktop Menu */}
                 <div className="hidden lg:flex items-center gap-10 text-sm font-medium tracking-wider">
-                    <a href="#" className="hover:text-cyan-300 transition-all duration-300
+                    <Link href="/" className="hover:text-cyan-300 transition-all duration-300
                                 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px
                                 after:bg-cyan-400 after:transition-all hover:after:w-full">
                         {t('homeLink')}
-                    </a>
-                    <a href="#About" className="hover:text-cyan-300 transition-all duration-300
+                    </Link>
+                    <Link href="/about" className="hover:text-cyan-300 transition-all duration-300
                                 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px
                                 after:bg-cyan-400 after:transition-all hover:after:w-full">
                         {t('aboutLink')}
-                    </a>
-                    <a href="#Map" className="hover:text-cyan-300 transition-all duration-300
+                    </Link>
+                    <a href="/map" className="hover:text-cyan-300 transition-all duration-300
                                 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px
                                 after:bg-cyan-400 after:transition-all hover:after:w-full">
                         {t('mapLink')}

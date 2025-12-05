@@ -3,10 +3,14 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import Navbar from "./components/navbar";
 import Hero from "./components/Hero";
-import About from "./components/About";
 import LoadingSpinner from "./components/ui/LoadingSpinner";
 import Footer from "./components/Footer";
 import VirtualAssistant from "./components/VirtualAssistant";
+import NewsCards from "./components/NewsCards";
+import ProjectPurpose from "./components/ProjectPurpose";
+import RegionalData from "./components/RegionalData";
+import AIAssistantSection from "./components/AIAssistantSection";
+import FutureDirections from "./components/FutureDirections";
 
 // Dynamically import heavy components
 const Statistics = dynamic(() => import("./components/Statistics"), {
@@ -32,30 +36,34 @@ export default function Home() {
           <Hero />
         </Suspense>
 
-        {/* Background only between Hero and About */}
-        <div
-          className="relative"
-          style={{
-
-            backgroundPosition: "center",
-            backgroundSize: "cover",
-            backgroundRepeat: "no-repeat"
-          }}
-        >
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-          <div className="relative z-10">
-            <Suspense fallback={<LoadingSpinner />}>
-              <About />
-            </Suspense>
-          </div>
-        </div>
-
-        {/* Rest of content with solid background */}
+        {/* Main content with solid background */}
         <div className="relative z-20 bg-[#0a1628]">
+          {/* News Cards Section */}
           <Suspense fallback={<LoadingSpinner />}>
-            <Statistics />
-            <InteractiveCard />
+            <NewsCards />
           </Suspense>
+
+          {/* Project Purpose Section */}
+          <Suspense fallback={<LoadingSpinner />}>
+            <ProjectPurpose />
+          </Suspense>
+
+          {/* Regional Data Section */}
+          <Suspense fallback={<LoadingSpinner />}>
+            <RegionalData />
+          </Suspense>
+
+          {/* AI Assistant Section */}
+          <Suspense fallback={<LoadingSpinner />}>
+            <AIAssistantSection />
+          </Suspense>
+
+          {/* Future Directions Section */}
+          <Suspense fallback={<LoadingSpinner />}>
+            <FutureDirections />
+          </Suspense>
+
+
         </div>
       </main>
 

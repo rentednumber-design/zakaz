@@ -41,11 +41,14 @@ export default function MapPage() {
                 </div>
 
                 {/* Map Component */}
-                <div className="relative z-10 w-full max-w-6xl px-8">
-                    <div className="bg-[#0a1628]/50 backdrop-blur-md rounded-xl p-4 shadow-xl">
+                <div className="relative z-10 w-full px-10">
+                    <div className="rounded-xl w-full overflow-hidden">
                         <KazakhstanMap />
                     </div>
                 </div>
+
+
+
             </section>
 
             <style jsx>{`
