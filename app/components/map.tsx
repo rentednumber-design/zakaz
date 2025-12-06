@@ -15,29 +15,35 @@ interface RegionStats {
 
 // ID to Name mapping
 const REGION_ID_TO_NAME: { [key: string]: string } = {
-    "KZ10": "Abai",
-    "KZ11": "Akmola",
-    "KZ15": "Aktobe",
-    "KZ19": "Almaty",
-    "KZ23": "Atyrau",
-    "KZ27": "West Kazakhstan",
-    "KZ31": "Jambyl",
-    "KZ33": "Jetisu",
-    "KZ35": "Karaganda",
-    "KZ39": "Kostanay",
-    "KZ43": "Kyzylorda",
-    "KZ47": "Mangystau",
-    "KZ55": "Pavlodar",
-    "KZ59": "North Kazakhstan",
-    "KZ61": "Turkestan",
-    "KZ62": "Ulytau",
-    "KZ63": "East Kazakhstan",
-    "KZ71": "Astana",
-    "KZ75": "Almaty (city)",
-    "KZ79": "Shymkent (city)"
+    "KZ10": "Абай",
+    "KZ11": "Акмолинская область",
+    "KZ15": "Актюбинская область",
+    "KZ19": "Алматинская область",
+    "KZ23": "Атырауская область",
+    "KZ27": "Западно-Казахстанская область",
+    "KZ31": "Жамбылская область",
+    "KZ33": "Жетысуская область",
+    "KZ35": "Карагандинская область",
+    "KZ39": "Костанайская область",
+    "KZ43": "Кызылординская область",
+    "KZ47": "Мангистауская область",
+    "KZ55": "Павлодарская область",
+    "KZ59": "Северо-Казахстанская область",
+    "KZ61": "Туркестанская область",
+    "KZ62": "Улытау",
+    "KZ63": "Восточно-Казахстанская область",
+    "KZ71": "Астана",
+    "KZ75": "Алматы",
+    "KZ79": "Шымкент"
 };
 
-const KazakhstanMap: React.FC = () => {
+
+interface MapProps {
+    onRegionClick?: (regionId: string) => void;
+    externalStats?: RegionStat[];
+}
+
+const KazakhstanMap: React.FC<MapProps> = ({ onRegionClick, externalStats }) => {
     const [hovered, setHovered] = useState<string>("");
     const [clicked, setClicked] = useState<string>("");
     const [modalData, setModalData] = useState<RegionStats | null>(null);
@@ -46,20 +52,29 @@ const KazakhstanMap: React.FC = () => {
     const { t } = useLanguage();
 
     useEffect(() => {
-        const fetchData = async () => {
-            const data = await getRegionStats();
-            if (data) {
-                // Map DB region IDs to names immediately
-                const formattedData = data.map((d: RegionStat) => ({
-                    Region: REGION_ID_TO_NAME[d.region] || d.region,
-                    Value: d.value,
-                    Description: d.description,
-                }));
-                setMapData(formattedData);
-            }
-        };
-        fetchData();
-    }, []);
+        if (externalStats) {
+            const formattedData = externalStats.map((d: RegionStat) => ({
+                Region: REGION_ID_TO_NAME[d.region] || d.region,
+                Value: d.value,
+                Description: d.description,
+            }));
+            setMapData(formattedData);
+        } else {
+            const fetchData = async () => {
+                const data = await getRegionStats();
+                if (data) {
+                    // Map DB region IDs to names immediately
+                    const formattedData = data.map((d: RegionStat) => ({
+                        Region: REGION_ID_TO_NAME[d.region] || d.region,
+                        Value: d.value,
+                        Description: d.description,
+                    }));
+                    setMapData(formattedData);
+                }
+            };
+            fetchData();
+        }
+    }, [externalStats]);
 
     const stats = React.useMemo(() => {
         return Object.fromEntries(mapData.map((d) => [d.Region.trim().toLowerCase(), d]));
@@ -117,9 +132,13 @@ const KazakhstanMap: React.FC = () => {
                                             onMouseEnter={() => setHovered(regionId)}
                                             onMouseLeave={() => setHovered("")}
                                             onClick={() => {
-                                                setClicked(regionId);
-                                                setModalData(stats[normalize(name)] || { Region: name, Value: 0 });
-                                                setTimeout(() => setClicked(""), 600);
+                                                if (onRegionClick) {
+                                                    onRegionClick(regionId);
+                                                } else {
+                                                    setClicked(regionId);
+                                                    setModalData(stats[normalize(name)] || { Region: name, Value: 0 });
+                                                    setTimeout(() => setClicked(""), 600);
+                                                }
                                             }}
                                             style={{
                                                 default: {
@@ -170,7 +189,7 @@ const KazakhstanMap: React.FC = () => {
                 >
                     <div className="font-bold">{getRegionName(hovered)}</div>
                     <div className="text-sm">
-                        {t("valueLabel")}: {stats[normalize(getRegionName(hovered))]?.Value?.toLocaleString() || 0}
+                        {t("значение")}: {stats[normalize(getRegionName(hovered))]?.Value?.toLocaleString() || 0}
                     </div>
                     {stats[normalize(getRegionName(hovered))]?.Description && (
                         <div className="text-xs text-cyan-200 mt-1">

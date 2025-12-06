@@ -47,3 +47,19 @@ export async function deleteDocument(id: number) {
         return { success: false, error };
     }
 }
+
+export async function deleteDocuments(ids: number[]) {
+    try {
+        const { error } = await supabaseAdmin
+            .from("documents")
+            .delete()
+            .in("id", ids);
+
+        if (error) throw error;
+        revalidatePath("/admin");
+        return { success: true };
+    } catch (error) {
+        console.error("Error deleting documents:", error);
+        return { success: false, error };
+    }
+}

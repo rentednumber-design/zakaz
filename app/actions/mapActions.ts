@@ -16,6 +16,7 @@ const supabasePublic = createClient(
 );
 
 export interface RegionStat {
+    id?: number;
     region: string;
     value: number;
     description?: string;
@@ -25,7 +26,7 @@ export async function getRegionStats() {
     try {
         const { data, error } = await supabasePublic
             .from("region_stats")
-            .select("region, value, description");
+            .select("id, region, value, description");
 
         if (error) {
             console.error("Error fetching region stats:", error);

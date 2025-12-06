@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { PDFParse } from 'pdf-parse';
 import mammoth from 'mammoth';
 
-// Initialize Supabase Admin Client
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
-// Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY!);
-const embeddingModel = genAI.getGenerativeModel({ model: "text-embedding-004" });
+const embeddingModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
 
 const CHUNK_SIZE = 1000;
 const CHUNK_OVERLAP = 200;
@@ -28,6 +25,12 @@ function chunkText(text: string, size: number, overlap: number): string[] {
     return chunks;
 }
 
+async function processWord(buffer: Buffer) {
+    const result = await mammoth.extractRawText({ buffer });
+    const cleaned = result.value.replace(/\s+/g, ' ').trim();
+    return chunkText(cleaned, CHUNK_SIZE, CHUNK_OVERLAP);
+}
+
 export async function POST(req: NextRequest) {
     try {
         const formData = await req.formData();
@@ -37,60 +40,48 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'No file provided' }, { status: 400 });
         }
 
-        const buffer = Buffer.from(await file.arrayBuffer());
-        let text = '';
-
-        if (file.type === 'application/pdf') {
-            const parser = new PDFParse({ data: buffer });
-            const result = await parser.getText();
-            await parser.destroy();
-            text = result.text;
-        } else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            const result = await mammoth.extractRawText({ buffer });
-            text = result.value;
-        } else if (file.type === 'text/plain') {
-            text = buffer.toString('utf-8');
-        } else {
+        // Only allow Word documents
+        if (
+            file.type !==
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ) {
             return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 });
         }
 
-        // Clean extracted text
-        text = text.replace(/\s+/g, ' ').trim();
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const chunks = await processWord(buffer);
 
-        if (!text) {
+        if (!chunks.length) {
             return NextResponse.json({ error: 'No text extracted' }, { status: 400 });
         }
 
-        // Chunk the text
-        const chunks = chunkText(text, CHUNK_SIZE, CHUNK_OVERLAP);
-
-        // Generate embeddings and store in Supabase
         const storedChunks = [];
+
         for (const chunk of chunks) {
-            const result = await embeddingModel.embedContent(chunk);
-            const embedding = result.embedding.values;
+            try {
+                const embeddingResult = await embeddingModel.embedContent(chunk);
+                const embedding = embeddingResult.embedding.values;
 
-            const { data, error } = await supabase
-                .from('documents')
-                .insert({
-                    content: chunk,
-                    metadata: { filename: file.name, type: file.type },
-                    embedding
-                })
-                .select()
-                .single();
+                const { data, error } = await supabase
+                    .from('documents')
+                    .insert({
+                        content: chunk,
+                        metadata: { filename: file.name, type: file.type },
+                        embedding,
+                    })
+                    .select()
+                    .single();
 
-            if (error) {
-                console.error('Error inserting chunk:', error);
-            } else {
-                storedChunks.push(data);
+                if (error) console.error('Error inserting chunk:', error);
+                else storedChunks.push(data);
+            } catch (err) {
+                console.error('Error generating embedding:', err);
             }
         }
 
         return NextResponse.json({ success: true, chunksProcessed: storedChunks.length });
-
-    } catch (error) {
-        console.error('Upload processing error:', error);
+    } catch (err) {
+        console.error('Upload processing error:', err);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
