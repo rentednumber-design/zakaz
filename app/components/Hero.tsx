@@ -1,8 +1,9 @@
-"use client";
-
+import { useLanguage } from "../contexts/LanguageContext";
 import Image from "next/image";
 
 export default function Hero() {
+    const { t } = useLanguage();
+
     return (
         <section className="relative mt-10 w-full min-h-[90vh] bg-[#071a24] px-6 pt-20 flex items-start overflow-hidden">
 
@@ -25,24 +26,23 @@ export default function Hero() {
                         </div>
 
                         <p className="text-[#4CC7F2] text-xl font-semibold">
-                            Автор проекта:
+                            {t('heroAuthorLabel')}
                         </p>
 
                         <p className="text-4xl font-bold">
-                            Бакберген АБСЕНОВ
+                            {t('heroAuthorName')}
                         </p>
 
                         <p className="text-base text-gray-200 leading-relaxed max-w-md">
-                            Докторант Академии государственного управления при Президенте Республики Казахстан
+                            {t('heroAuthorDesc')}
                         </p>
 
                         <p className="text-[#4CC7F2] text-xl font-semibold pt-6">
-                            Тема докторского проекта:
+                            {t('heroTopicLabel')}
                         </p>
 
                         <p className="text-3xl font-bold leading-snug max-w-2xl">
-                            Совершенствование инструментов управления водными ресурсами
-                            в условиях цифровизации
+                            {t('heroTopicTitle')}
                         </p>
                     </div>
 
@@ -65,8 +65,7 @@ export default function Hero() {
                     {/* Decorative line */}
 
                     <p className="text-[#36B9DA] text-2xl font-semibold leading-relaxed max-w-5xl mx-auto">
-                        Научно-технологический проект по оптимизации использования воды через<br />
-                        аналитические данные, ИИ-модели и цифровые решения
+                        {t('heroBottomText')}
                     </p>
                     <div className="w-[80%] my-6 h-[1px] bg-[#4CC7F2] mx-auto rounded-full"></div>
 

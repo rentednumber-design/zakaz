@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "hoirqrkdgbmvpwutwuwj.supabase.co",
       },
+      {
+        protocol: "https",
+        hostname: "zvvudrxzgddaferojxii.supabase.co",
+      },
     ],
   },
   experimental: {

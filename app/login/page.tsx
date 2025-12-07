@@ -20,13 +20,18 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            const { data, error: signInError } = await supabase.auth.signInWithPassword({
-                email,
-                password,
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ email, password }),
             });
 
-            if (signInError) {
-                setError(signInError.message);
+            const data = await res.json();
+
+            if (!res.ok) {
+                setError(data.error || "An error occurred");
                 setLoading(false);
                 return;
             }

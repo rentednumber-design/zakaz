@@ -20,7 +20,7 @@ const translations = {
     doctorant: 'ДОКТОРАНТ',
     services: 'ЗӘРТЕУ-ҚҰМЫСЫ',
     results: 'НӘТИЖЕЛЕР',
-
+    chatPlaceholder: 'Сұрақ қоюды бастаңыз...',
     // Auth
     login: 'КІРУ',
     signIn: 'Кіру',
@@ -84,16 +84,24 @@ const translations = {
     exploreMap: 'Картаны зерттеу',
 
     // Hero Section
-    projectNameLine1: 'ARPENOV',
-    projectNameLine2: 'PROJECT',
-    heroDescription1: 'Вахбертен Абсенов. ҚР Президенті жанындағы',
-    heroDescription2: 'Мемлекеттік басқару академиясының докторанты',
-    heroDescription3: 'Докторлық диссертация тақырыбы. Цифрландыру тұжырымдамасы аясында',
-    heroDescription4: 'су ресурстарын басқару құралдарын жетілдіру.',
-    heroAuthorName: 'Вахбертен АБСЕНОВ',
-    heroAuthorTitle: 'ДОКТОРАНТ АКАДЕМИИ ГОСУДАРСТВЕННОГО УПРАВЛЕНИЯ ПРИ ПРЕЗИДЕНТЕ РЕСПУБЛИКИ КАЗАХСТАН',
-    heroDissertationTopic: 'ТЕМА ДОКТОРСКОЙ ДИССЕРТАЦИИ: СОВЕРШЕНСТВОВАНИЕ ИНСТРУМЕНТОВ УПРАВЛЕНИЯ ВОДНЫМИ РЕСУРСАМИ В УСЛОВИЯХ ЦИФРОВИЗАЦИИ',
-    heroBottomHint: 'Нажмите на любой регион на карте для получения детальной информации о водных ресурсах. Используйте AI ассистента для анализа и прогнозирования',
+    heroAuthorLabel: 'Жоба авторы:',
+    heroAuthorName: 'Бақберген АБСЕНОВ',
+    heroAuthorDesc: 'Қазақстан Республикасы Президентінің жанындағы Мемлекеттік басқару академиясының докторанты',
+    heroTopicLabel: 'Докторлық жоба тақырыбы:',
+    heroTopicTitle: 'Цифрландыру жағдайында су ресурстарын басқару құралдарын жетілдіру',
+    heroBottomText: 'Аналитикалық деректер, ИИ модельдері және цифрлық шешімдер арқылы суды пайдалануды оңтайландыру бойынша ғылыми-технологиялық жоба',
+
+    // About Author
+    iAm: 'Мен —',
+    authorName: 'Бақберген Абсенов',
+    authorRole: 'Қазақстан Республикасының Су ресурстары және ирригация министрлігі директордың орынбасарымын.',
+    authorGratitude: 'Бұл жобаға қызығушылық танытқаныңыз үшін алғысымды білдіремін. Қазіргі уақытта бұл сайт — менің докторлық диссертацияма арналған ғылыми платформам болып табылады.',
+    authorResearch: 'Қазақстанның су ресурстарын цифрландыру бағытында ғылыми зерттеу жүргізіп келемін.',
+    platformOffer: 'Бұл платформада сіз:',
+    platformItem1: 'су саласындағы инновациялық технологиялар,',
+    platformItem2: 'аналитикалық деректер мен визуализациялар,',
+    platformItem3: 'жасанды интеллектке негізделген шешімдер туралы ақпарат таба аласыз.',
+    futureVision: 'Су ресурстарын басқарудың болашағы — деректерге негізделген шешімдерде.',
 
     // News Section
     latestNews: 'ЖОБАНЫҢ СОҢҒЫ ЖАҢАЛЫҚТАРЫ',
@@ -170,6 +178,18 @@ const translations = {
     teamMember2Name: 'Вахбертен ФАМИЛИЯ#2',
     teamMember2Title: 'Докторант, Академия ҚР Президенті жанындағы',
     teamMember2Org: 'Мемлекеттік басқару академиясы',
+
+    // Chat Page
+    chatTitle: 'Құжат көмекшісі',
+    chatSubtitle: 'Жүктелген құжаттар бойынша сұрақтар қойыңыз.',
+    chatStartPrompt: 'Сұрақ қоюды бастаңыз...',
+    chatError: 'Кешіріңіз, қате орын алды.',
+    chatGenericError: 'Кешіріңіз, бірдеңе дұрыс болмады.',
+    chatWelcomeTitle: 'Сіздің цифрлық AI көмекшіңіз',
+    chatWelcomeSubtitle: 'Сұраңыз, зерттеңіз, жасаңыз',
+    suggestion1: 'Су ресурстары туралы не білесіз?',
+    suggestion2: 'Жобаның мақсаты қандай?',
+    suggestion3: 'Қазақстандағы су тапшылығы',
   },
   eng: {
     // Navigation
@@ -239,16 +259,24 @@ const translations = {
     exploreMap: 'Explore Map',
 
     // Hero Section
-    projectNameLine1: 'ARPENOV',
-    projectNameLine2: 'PROJECT',
-    heroDescription1: 'Vakhberten Absenov. Doctoral student at the',
-    heroDescription2: 'Academy of Public Administration under the President of the Republic of Kazakhstan',
-    heroDescription3: 'PhD dissertation topic. Improving water resource management tools',
-    heroDescription4: 'within the framework of digitalization concept.',
-    heroAuthorName: 'Vakhberten ABSENOV',
-    heroAuthorTitle: 'DOCTORAL CANDIDATE AT THE ACADEMY OF PUBLIC ADMINISTRATION UNDER THE PRESIDENT OF THE REPUBLIC OF KAZAKHSTAN',
-    heroDissertationTopic: 'DISSERTATION TOPIC: IMPROVING WATER RESOURCE MANAGEMENT TOOLS IN THE CONTEXT OF DIGITALIZATION',
-    heroBottomHint: 'Click on any region on the map for detailed information about water resources. Use the AI assistant for analysis and forecasting',
+    heroAuthorLabel: 'Project Author:',
+    heroAuthorName: 'Bakbergen ABSENOV',
+    heroAuthorDesc: 'Doctoral student at the Academy of Public Administration under the President of the Republic of Kazakhstan',
+    heroTopicLabel: 'Doctoral Project Topic:',
+    heroTopicTitle: 'Improving water resource management tools in the context of digitalization',
+    heroBottomText: 'Scientific and technological project to optimize water use through analytical data, AI models and digital solutions',
+
+    // About Author
+    iAm: 'I am',
+    authorName: 'Bakbergen Absenov',
+    authorRole: 'Deputy Director of the Ministry of Water Resources and Irrigation of the Republic of Kazakhstan.',
+    authorGratitude: 'I express my gratitude for your interest in this project. Currently, this site is my scientific platform for my doctoral dissertation.',
+    authorResearch: 'I have been conducting scientific research in the direction of digitalization of water resources in Kazakhstan.',
+    platformOffer: 'On this platform you can find:',
+    platformItem1: 'innovative technologies in the water sector,',
+    platformItem2: 'analytical data and visualizations,',
+    platformItem3: 'information about solutions based on artificial intelligence.',
+    futureVision: 'The future of water resource management lies in data-driven decisions.',
     // After heroDescription4
     kazakhstanMap: 'KAZAKHSTAN MAP',
     mapDescription: 'Explore 20 regions of Kazakhstan and view statistics for each region. Hover over...',
@@ -328,6 +356,19 @@ const translations = {
     teamMember2Name: 'Vakhberten SURNAME#2',
     teamMember2Title: 'Doctoral Student, Academy under the President of the RK',
     teamMember2Org: 'Academy of Public Administration',
+
+    // Chat Page
+    chatTitle: 'Document Assistant',
+    chatSubtitle: 'Ask questions about your uploaded documents.',
+    chatPlaceholder: 'Ask a question...',
+    chatStartPrompt: 'Start by asking a question...',
+    chatError: 'Sorry, I encountered an error.',
+    chatGenericError: 'Sorry, something went wrong.',
+    chatWelcomeTitle: 'Your smart AI buddy for all things digital',
+    chatWelcomeSubtitle: 'Ask, build, explore',
+    suggestion1: 'What do you know about water resources?',
+    suggestion2: 'What is the goal of the project?',
+    suggestion3: 'Water scarcity in Kazakhstan',
   },
   rus: {
     // Navigation
@@ -399,16 +440,24 @@ const translations = {
     exploreMap: 'Исследовать карту',
 
     // Hero Section
-    projectNameLine1: 'ARPENOV',
-    projectNameLine2: 'PROJECT',
-    heroDescription1: 'Вахбертен Абсенов. Докторант',
-    heroDescription2: 'Академии государственного управления при Президенте Республики Казахстан',
-    heroDescription3: 'Тема докторской диссертации. Совершенствование инструментов',
-    heroDescription4: 'управления водными ресурсами в условиях цифровизации.',
-    heroAuthorName: 'Вахбертен АБСЕНОВ',
-    heroAuthorTitle: 'ДОКТОРАНТ АКАДЕМИИ ГОСУДАРСТВЕННОГО УПРАВЛЕНИЯ ПРИ ПРЕЗИДЕНТЕ РЕСПУБЛИКИ КАЗАХСТАН',
-    heroDissertationTopic: 'ТЕМА ДОКТОРСКОЙ ДИССЕРТАЦИИ: СОВЕРШЕНСТВОВАНИЕ ИНСТРУМЕНТОВ УПРАВЛЕНИЯ ВОДНЫМИ РЕСУРСАМИ В УСЛОВИЯХ ЦИФРОВИЗАЦИИ',
-    heroBottomHint: 'Нажмите на любой регион на карте для получения детальной информации о водных ресурсах. Используйте AI-ассистента для анализа и прогнозирования',
+    heroAuthorLabel: 'Автор проекта:',
+    heroAuthorName: 'Бакберген АБСЕНОВ',
+    heroAuthorDesc: 'Докторант Академии государственного управления при Президенте Республики Казахстан',
+    heroTopicLabel: 'Тема докторского проекта:',
+    heroTopicTitle: 'Совершенствование инструментов управления водными ресурсами в условиях цифровизации',
+    heroBottomText: 'Научно-технологический проект по оптимизации использования воды через аналитические данные, ИИ-модели и цифровые решения',
+
+    // About Author
+    iAm: 'Я —',
+    authorName: 'Бакберген Абсенов',
+    authorRole: 'Заместитель директора Министерства водных ресурсов и ирригации Республики Казахстан.',
+    authorGratitude: 'Выражаю благодарность за интерес к этому проекту. В настоящее время этот сайт является моей научной платформой для докторской диссертации.',
+    authorResearch: 'Я провожу научные исследования в направлении цифровизации водных ресурсов Казахстана.',
+    platformOffer: 'На этой платформе вы можете найти:',
+    platformItem1: 'инновационные технологии в водной отрасли,',
+    platformItem2: 'аналитические данные и визуализации,',
+    platformItem3: 'информацию о решениях на основе искусственного интеллекта.',
+    futureVision: 'Будущее управления водными ресурсами — в решениях, основанных на данных.',
     kazakhstanMap: 'КАРТА КАЗАХСТАНА',
     mapDescription: 'Исследуйте 20 регионов Казахстана и просмотрите статистику по каждому региону. Наведите курсор...',
 
@@ -487,6 +536,19 @@ const translations = {
     teamMember2Name: 'Вахбертен ФАМИЛИЯ#2',
     teamMember2Title: 'Докторант, Академия при Президенте РК',
     teamMember2Org: 'Академия государственного управления',
+
+    // Chat Page
+    chatTitle: 'Помощник по документам',
+    chatSubtitle: 'Задавайте вопросы по загруженным документам.',
+    chatPlaceholder: 'Задайте вопрос...',
+    chatStartPrompt: 'Начните с вопроса...',
+    chatError: 'Извините, произошла ошибка.',
+    chatGenericError: 'Извините, что-то пошло не так.',
+    chatWelcomeTitle: 'Ваш умный AI-помощник во всем цифровом',
+    chatWelcomeSubtitle: 'Спрашивайте, исследуйте, создавайте',
+    suggestion1: 'Что вы знаете о водных ресурсах?',
+    suggestion2: 'Какова цель проекта?',
+    suggestion3: 'Дефицит воды в Казахстане',
   },
 
 };

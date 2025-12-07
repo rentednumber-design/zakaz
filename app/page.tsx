@@ -11,7 +11,7 @@ import ProjectPurpose from "./components/ProjectPurpose";
 import RegionalData from "./components/RegionalData";
 import AIAssistantSection from "./components/AIAssistantSection";
 import FutureDirections from "./components/FutureDirections";
-
+import AboutAuthor from "./components/AboutAuthor";
 // Dynamically import heavy components
 const Statistics = dynamic(() => import("./components/Statistics"), {
   ssr: false,
@@ -34,6 +34,9 @@ export default function Home() {
         {/* Hero Section */}
         <Suspense fallback={<LoadingSpinner />}>
           <Hero />
+        </Suspense>
+        <Suspense fallback={<LoadingSpinner />}>
+          <AboutAuthor />
         </Suspense>
 
         {/* Main content with solid background */}

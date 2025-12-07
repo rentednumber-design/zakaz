@@ -91,8 +91,8 @@ export default function VirtualAssistant() {
                             <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                                 <div
                                     className={`max-w-[85%] p-3 rounded-2xl ${msg.role === "user"
-                                            ? "bg-gradient-to-br from-cyan-600 to-blue-600 text-white rounded-tr-none shadow-lg"
-                                            : "bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-none"
+                                        ? "bg-gradient-to-br from-cyan-600 to-blue-600 text-white rounded-tr-none shadow-lg"
+                                        : "bg-slate-800 text-slate-200 border border-slate-700 rounded-tl-none"
                                         }`}
                                 >
                                     <p className="whitespace-pre-wrap leading-relaxed text-sm">{msg.content}</p>
