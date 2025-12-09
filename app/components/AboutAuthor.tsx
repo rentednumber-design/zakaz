@@ -12,10 +12,10 @@ export default function AboutAuthor() {
             {/* Visual gradient/wave background */}
             <div className="absolute inset-0 pointer-events-none ">
                 <Image
-                    src="/image.png" // your blue-wave visual background
+                    src="/backgre.png" // your blue-wave visual background
                     alt="Background visuals"
                     fill
-                    className="object-cover mix-blend-overlay opacity-100"
+                    className="object-cover opacity-60"
 
                 />
             </div>
