@@ -1,6 +1,9 @@
 import { Instagram, Youtube, Mail, MessageCircle, Send } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="relative bg-[#0a0a1f] border-t border-white/5 py-20 overflow-hidden">
       {/* Soft cyan glow at the top – exactly like in your preview */}
@@ -30,16 +33,16 @@ export default function Footer() {
             {/* Text content */}
             <div className="max-w-lg text-white/90">
               <p className="text-sm leading-relaxed">
-                Бакберген Абсенов
+                {t('authorName')}
                 <br />
-                Докторант Академии государственного управления при Президенте Республики Казахстан
+                {t('heroAuthorDesc')}
               </p>
 
               <p className="mt-8 text-cyan-400 font-medium text-sm">
-                Тема докторского проекта:
+                {t('heroTopicLabel')}
               </p>
               <p className="mt-2 text-sm leading-relaxed">
-                Совершенствование инструментов управления водными ресурсами в условиях цифровизации.
+                {t('heroTopicTitle')}
               </p>
             </div>
           </div>
@@ -95,7 +98,7 @@ export default function Footer() {
               <p className="text-white/60 text-sm leading-tight">
                 Absenov Project 2025
                 <br />
-                Все права защищены
+                {t('footerRightsReserved')}
               </p>
             </div>
           </div>

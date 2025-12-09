@@ -67,6 +67,7 @@ const translations = {
     footerPrivacy: 'Қолдануу қолдануу',
     aboutLink: 'Бірікім',
     mapLink: 'Картаны зерттеу',
+    footerRightsReserved: 'Барлық құқықтар қорғалған',
     // Directions
     directions: 'Бағыттары',
     interactiveMap: 'Интерактивті карта',
@@ -220,6 +221,7 @@ const translations = {
     language: 'ENG',
     aboutLink: 'About',
     mapLink: 'Map',
+    footerRightsReserved: 'All rights reserved',
     // About Page
     aboutProject: 'ABOUT THE PROJECT',
     aboutDescription: 'This project demonstrates the digitalization of water resources in Kazakhstan, combining scientific research, interactive maps, analytics, and AI assistant capabilities.',
@@ -399,6 +401,7 @@ const translations = {
     language: 'РУС',
     aboutLink: 'О проекте',
     mapLink: 'Карта',
+    footerRightsReserved: 'Все права защищены',
 
     // About Page
     aboutProject: 'О ПРОЕКТЕ',
