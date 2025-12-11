@@ -7,54 +7,51 @@ export default function AboutAuthor() {
     const { t } = useLanguage();
 
     return (
-        <section className="relative w-full h-[90vh] bg-[#0a1628] px-6 pt-20 overflow-hidden flex items-start">
-            <div className="absolute inset-0 pointer-events-none" />
-            {/* Visual gradient/wave background */}
-            <div className="absolute inset-0 pointer-events-none ">
+        <section className="relative w-full min-h-[90vh] bg-[#071a24] px-6 pt-24 overflow-hidden">
+
+            {/* BACKGROUND */}
+            <div className="absolute inset-0">
                 <Image
-                    src="/backgre.png" // your blue-wave visual background
+                    src="/backgre.png"
                     alt="Background visuals"
                     fill
-                    className="object-cover opacity-60"
-
+                    className="object-cover opacity-40"
                 />
             </div>
 
-            {/* Content */}
-            <div className="relative flex flex-row w-full z-10">
-                <div className="w-2/3 pr-10">
-                    <div className=" pr-10 text-white text-2xl space-y-4">
-                        <p>{t('iAm')} {t('authorName')}, {t('authorRole')}</p>
+            {/* MAIN WIDTH (CENTERED) */}
+            <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col lg:flex-row gap-10">
 
-                        <p>{t('authorGratitude')}</p>
+                {/* LEFT TEXT */}
+                <div className="flex-1 text-white text-xl leading-relaxed space-y-6">
+                    <p>{t('iAm')} {t('authorName')}, {t('authorRole')}</p>
 
-                        <p>{t('authorResearch')}</p>
+                    <p>{t('authorGratitude')}</p>
 
-                        <p>{t('platformOffer')}</p>
+                    <p>{t('authorResearch')}</p>
 
-                        <ul className="list-disc list-inside space-y-2">
-                            <li>{t('platformItem1')}</li>
-                            <li>{t('platformItem2')}</li>
-                            <li>{t('platformItem3')}</li>
-                        </ul>
+                    <p>{t('platformOffer')}</p>
 
-                        <p>{t('futureVision')}</p>
-                    </div>
+                    <ul className="list-disc list-inside space-y-2 text-[1.1rem]">
+                        <li>{t('platformItem1')}</li>
+                        <li>{t('platformItem2')}</li>
+                        <li>{t('platformItem3')}</li>
+                    </ul>
 
+                    <p>{t('futureVision')}</p>
                 </div>
 
-                {/* Author Photo */}
-                <div className="w-1/3 flex justify-end items-start">
+                {/* RIGHT IMAGE */}
+                <div className="flex justify-end items-start flex-1">
                     <Image
-                        src="/author.png" // your transparent PNG, no white background
+                        src="/author.png"
                         alt="Author Photo"
-                        width={500}
-                        height={500}
+                        width={450}
+                        height={450}
                         className="object-contain drop-shadow-[0_0_20px_rgba(0,180,255,0.5)]"
                     />
                 </div>
             </div>
-
         </section>
     );
 }

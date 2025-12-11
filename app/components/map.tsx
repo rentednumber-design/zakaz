@@ -37,7 +37,6 @@ const REGION_ID_TO_NAME: { [key: string]: string } = {
     "KZ79": "Шымкент"
 };
 
-
 interface MapProps {
     onRegionClick?: (regionId: string) => void;
     externalStats?: RegionStat[];
@@ -63,7 +62,6 @@ const KazakhstanMap: React.FC<MapProps> = ({ onRegionClick, externalStats }) => 
             const fetchData = async () => {
                 const data = await getRegionStats();
                 if (data) {
-                    // Map DB region IDs to names immediately
                     const formattedData = data.map((d: RegionStat) => ({
                         Region: REGION_ID_TO_NAME[d.region] || d.region,
                         Value: d.value,
@@ -90,8 +88,32 @@ const KazakhstanMap: React.FC<MapProps> = ({ onRegionClick, externalStats }) => 
         return 0.4;
     };
 
-    const handleMouseMove = (e: React.MouseEvent) => {
-        setTooltipPos({ x: e.clientX, y: e.clientY });
+    // =========================
+    // FIXED TOOLTIP POSITIONING
+    // =========================
+    const handleMouseMove = (event: React.MouseEvent) => {
+        const { clientX, clientY } = event;
+
+        const tooltipWidth = 220;
+        const tooltipHeight = 100;
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+
+        //+12 is added to give a spice between cursor and tooltip
+        let tooltipX = clientX + 12;
+        let tooltipY = clientY + 12;
+
+        // Check if tooltip exceeds the right side of the viewport
+        if (tooltipX + tooltipWidth > viewportWidth) {
+            tooltipX = clientX - tooltipWidth - 10;
+        }
+
+        // Check if tooltip exceeds the bottom of the viewport
+        if (tooltipY + tooltipHeight > viewportHeight) {
+            tooltipY = viewportHeight - tooltipHeight - 10;
+        }
+
+        setTooltipPos({ x: tooltipX, y: tooltipY });
     };
 
     return (
@@ -104,7 +126,7 @@ const KazakhstanMap: React.FC<MapProps> = ({ onRegionClick, externalStats }) => 
                     projection="geoMercator"
                     projectionConfig={{
                         scale: 1100,
-                        center: [68, 48],
+                        center: [67, 48], // карта оңға жылжыды
                     }}
                     style={{ width: "100%", height: "100%" }}
                 >
@@ -180,11 +202,10 @@ const KazakhstanMap: React.FC<MapProps> = ({ onRegionClick, externalStats }) => 
                 <div
                     className="fixed bg-black/80 border-2 border-cyan-400 text-cyan-300 px-3 py-2 rounded-lg pointer-events-none z-50 max-w-[200px]"
                     style={{
-                        top: tooltipPos.y + 12,
-                        left: tooltipPos.x + 12,
+                        top: tooltipPos.y,
+                        left: tooltipPos.x,
                         textShadow: "0 0 10px #0ff",
                         boxShadow: "0 0 20px rgba(0,255,255,0.6)",
-                        transform: "translate(-10%, -10%)",
                     }}
                 >
                     <div className="font-bold">{getRegionName(hovered)}</div>
