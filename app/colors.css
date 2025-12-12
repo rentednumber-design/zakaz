@@ -1,0 +1,27 @@
+:root {
+    /* === MAIN BACKGROUND COLORS === */
+    --bg-main: #062038;
+    /* main dark-blue background */
+    --bg-dark: #041526;
+    /* deeper shade for overlays */
+    --bg-header: #082C4C;
+    /* header/nav bar */
+
+    /* === TEXT COLORS === */
+    --text-white: #FFFFFF;
+    --text-soft: #E9F3FF;
+    --text-muted: #A5C4D7;
+
+    /* === ACCENT COLORS === */
+    --accent-blue: #3AB4F2;
+    /* main highlight */
+    --accent-aqua: #00C8FF;
+    /* glows and streaks */
+
+    /* === BUTTON COLORS === */
+    --btn-top: #0AA8E8;
+    --btn-bottom: #046C9C;
+
+    /* === LINES / BORDERS === */
+    --line-color: #1A4A68;
+}

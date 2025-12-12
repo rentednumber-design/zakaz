@@ -39,34 +39,38 @@ export default function Home() {
           <AboutAuthor />
         </Suspense>
 
-        {/* Main content with solid background */}
-        <div className="relative z-20 bg-[#0a1628]">
-          {/* News Cards Section */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <NewsCards />
-          </Suspense>
+        {/* Main content with unified Hero.tsx color scheme */}
+        <div className="relative z-20 bg-[#062038]">
+          {/* Unified background overlay to match Hero */}
+          <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
 
-          {/* Project Purpose Section */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <ProjectPurpose />
-          </Suspense>
+          {/* Content wrapper to sit above overlay */}
+          <div className="relative z-10">
+            {/* News Cards Section */}
+            <Suspense fallback={<LoadingSpinner />}>
+              <NewsCards />
+            </Suspense>
 
-          {/* Regional Data Section */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <RegionalData />
-          </Suspense>
+            {/* Project Purpose Section */}
+            <Suspense fallback={<LoadingSpinner />}>
+              <ProjectPurpose />
+            </Suspense>
 
-          {/* AI Assistant Section */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <AIAssistantSection />
-          </Suspense>
+            {/* Regional Data Section */}
+            <Suspense fallback={<LoadingSpinner />}>
+              <RegionalData />
+            </Suspense>
 
-          {/* Future Directions Section */}
-          <Suspense fallback={<LoadingSpinner />}>
-            <FutureDirections />
-          </Suspense>
+            {/* AI Assistant Section */}
+            <Suspense fallback={<LoadingSpinner />}>
+              <AIAssistantSection />
+            </Suspense>
 
-
+            {/* Future Directions Section */}
+            <Suspense fallback={<LoadingSpinner />}>
+              <FutureDirections />
+            </Suspense>
+          </div>
         </div>
       </main>
 

@@ -29,8 +29,10 @@ export default function NewsCards() {
     if (loading) return null;
 
     return (
-        <section className="relative w-full py-20 bg-[#071a24]">
-            <div className="w-full max-w-7xl mx-auto px-6">
+        <section className="relative w-full py-20 bg-[#062038]">
+            {/* Unified background overlay to match Hero */}
+            <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-6">
 
                 {/* Header */}
                 <h2 className="text-3xl md:text-4xl font-bold text-center mb-14 text-white uppercase tracking-wide">

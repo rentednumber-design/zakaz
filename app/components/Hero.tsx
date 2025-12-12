@@ -5,41 +5,53 @@ export default function Hero() {
     const { t } = useLanguage();
 
     return (
-        <section className="relative w-full min-h-[90vh] bg-[#071a24] px-6 pt-24 flex items-start overflow-hidden">
+        <section className="relative w-full min-h-[90vh] mt-20 bg-[#062038] px-6 pt-24 flex items-start overflow-hidden">
 
-            {/* DELETE gradient because it makes weird light edges */}
-            <div className="absolute inset-0 bg-[#071a24] z-0" />
+            {/* Unified background (no gradient) */}
+            <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
 
-            {/* MAIN WRAPPER — unified width */}
+            {/* MAIN WRAPPER */}
             <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col">
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
 
-                    {/* LEFT */}
+                    {/* LEFT SIDE */}
                     <div className="text-white space-y-6">
 
-                        <div className="w-full -space-x-20 flex justify-center lg:justify-start items-center gap-3">
-                            <Image src="/Logo Abs.png" alt="Logo 2" width={500} height={200} />
+                        {/* LOGO */}
+                        <div className="w-full flex justify-center lg:justify-start items-center">
+                            <Image
+                                src="/Logo Abs.png"
+                                alt="Logo"
+                                width={420}
+                                height={180}
+                                className="object-contain "
+                            />
                         </div>
 
-                        <p className="text-[#4CC7F2] text-xl font-semibold">
-                            {t('heroAuthorLabel')}
+                        {/* AUTHOR LABEL */}
+                        <p className="text-[#3AB4F2] text-xl font-semibold">
+                            {t("heroAuthorLabel")}
                         </p>
 
+                        {/* AUTHOR NAME */}
                         <p className="text-4xl font-bold">
-                            {t('heroAuthorName')}
+                            {t("heroAuthorName")}
                         </p>
 
-                        <p className="text-base text-gray-200 leading-relaxed max-w-md">
-                            {t('heroAuthorDesc')}
+                        {/* DESCRIPTION */}
+                        <p className="text-[#A5C4D7] text-base leading-relaxed max-w-md">
+                            {t("heroAuthorDesc")}
                         </p>
 
-                        <p className="text-[#4CC7F2] text-xl font-semibold pt-6">
-                            {t('heroTopicLabel')}
+                        {/* TOPIC LABEL */}
+                        <p className="text-[#3AB4F2] text-xl font-semibold pt-6">
+                            {t("heroTopicLabel")}
                         </p>
 
+                        {/* TOPIC TITLE */}
                         <p className="text-3xl font-bold leading-snug max-w-2xl">
-                            {t('heroTopicTitle')}
+                            {t("heroTopicTitle")}
                         </p>
                     </div>
 
@@ -50,7 +62,7 @@ export default function Hero() {
                                 src="/3d-map.png"
                                 alt="3D Kazakhstan Map"
                                 fill
-                                className="object-contain"
+                                className="object-contain pointer-events-none select-none"
                             />
                         </div>
                     </div>
@@ -59,11 +71,12 @@ export default function Hero() {
                 {/* BOTTOM TEXT */}
                 <div className="text-center mt-12 space-y-4">
 
-                    <p className="text-[#36B9DA] text-2xl font-semibold leading-relaxed max-w-4xl mx-auto">
-                        {t('heroBottomText')}
+                    <p className="text-[#3AB4F2] text-2xl font-semibold leading-relaxed max-w-4xl mx-auto">
+                        {t("heroBottomText")}
                     </p>
 
-                    <div className="w-[80%] my-6 h-[1px] bg-[#4CC7F2] mx-auto rounded-full"></div>
+                    {/* Thin line */}
+                    <div className="w-[80%] my-6 h-[1px] bg-[#1A4A68] mx-auto rounded-full" />
                 </div>
             </div>
         </section>

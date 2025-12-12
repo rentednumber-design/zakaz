@@ -7,17 +7,20 @@ export default function AboutAuthor() {
     const { t } = useLanguage();
 
     return (
-        <section className="relative w-full min-h-[90vh] bg-[#071a24] px-6 pt-24 overflow-hidden">
+        <section className="relative w-full min-h-[90vh] bg-[#062038] px-6 pt-24 overflow-hidden">
 
             {/* BACKGROUND */}
-            <div className="absolute inset-0">
+            <div className="absolute inset-0 z-0">
                 <Image
                     src="/backgre.png"
                     alt="Background visuals"
                     fill
-                    className="object-cover opacity-40"
+                    className="object-cover opacity-50"
                 />
             </div>
+
+            {/* Unified overlay to match Hero */}
+            <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
 
             {/* MAIN WIDTH (CENTERED) */}
             <div className="relative z-10 max-w-7xl mx-auto w-full flex flex-col lg:flex-row gap-10">
@@ -46,8 +49,8 @@ export default function AboutAuthor() {
                     <Image
                         src="/author.png"
                         alt="Author Photo"
-                        width={450}
-                        height={450}
+                        width={600}
+                        height={600}
                         className="object-contain drop-shadow-[0_0_20px_rgba(0,180,255,0.5)]"
                     />
                 </div>

@@ -15,7 +15,9 @@ export default function ProjectPurpose() {
     ];
 
     return (
-        <section className="relative w-full py-20 bg-[#071a24]">
+        <section className="relative w-full py-20 bg-[#062038]">
+            {/* Unified background overlay to match Hero */}
+            <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
             {/* Soft glow effects */}
             <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <div className="absolute top-1/4 left-1/3 w-80 h-80 bg-cyan-500/20 blur-[130px] rounded-full" />

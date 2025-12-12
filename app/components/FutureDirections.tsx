@@ -15,7 +15,9 @@ export default function FutureDirections() {
     ];
 
     return (
-        <section className="relative w-full py-20 bg-[#0a1628]">
+        <section className="relative w-full py-20 bg-[#062038]">
+            {/* Unified background overlay to match Hero */}
+            <div className="absolute inset-0 bg-[#041526] opacity-40 z-0" />
             {/* Background Effects */}
             <div className="absolute inset-0 pointer-events-none">
                 <div className="absolute bottom-0 left-0 w-full h-96 bg-gradient-to-t from-cyan-900/10 via-transparent to-transparent" />
